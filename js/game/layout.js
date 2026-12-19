@@ -94,11 +94,10 @@ function fitRing(viewport, count, maxSize = SEAT_METRICS.maximum) {
 // Corner controls need clearance only where a seat reaches them: grow that margin, top or bottom,
 // until the whole ring clears them, rather than reserving full-width strips. Undefined when the ring
 // can't fit beside them, and the board then keeps the band under the toolbar instead.
-function fitRingAroundControls(viewport, count, controls) {
+function fitRingAroundControls(viewport, count, controls, maxSize = SEAT_METRICS.maximum) {
   const { gap, nameOverhang, nameGap } = SEAT_METRICS;
   const topLimit = Math.max(0, ...controls.top.map((c) => c.top + c.height + gap));
   const bottomLimit = Math.max(0, ...controls.bottom.map((c) => viewport.height - c.top + gap));
-  let maxSize = SEAT_METRICS.maximum;
   for (let top = 0, bottom = 0; top <= topLimit + 4 && bottom <= bottomLimit + 4;) {
     const band = { width: viewport.width, height: Math.max(0, viewport.height - top - bottom) };
     const geometry = fitRing(band, count, maxSize);

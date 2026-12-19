@@ -10,8 +10,6 @@
 .rules-read li + li { margin-top: 6px; }
 .rules-read ol.four li::marker { color: var(--wine); font-family: var(--bold); }
 .rules-read ol.four b { color: var(--wine); }
-.sheet-body > .rules-links { max-width: 640px; margin: 8px auto 0; }
-.rules-links { margin-top: 12px; }
 .bio li.k-end span { font-family: var(--bold); color: var(--wine); }
 /* The character wiki */
 .wiki-eds { margin: 0 0 14px; }

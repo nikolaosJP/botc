@@ -126,6 +126,10 @@ const ACTIONS = {
   boardsettings() { close(); S.ui.sheet = { type: 'boardsettings' }; },
   rules() { close(); S.ui.sheet = { type: 'rules' }; },
   qr() { close(); S.ui.sheet = { type: 'qr' }; },
+  scriptwiki(t) {
+    const { role: id, ed } = t.dataset;
+    S.ui.sheet = { type: 'wiki', page: true, id, ed: ROLES[id]?.edition ?? (WIKI_EDITIONS.includes(ed) ? ed : 'tb'), jump: 0 };
+  },
   scriptqr(t) { S.ui.sheet = { type: 'qr', edition: t.dataset.ed, page: true }; },
   arrange() { snapshot(); for (const st of S.game.seats) { delete st.pos; for (const r of st.rems) { delete r.a; delete r.k; } } },
   wiki() { const ed = S.game?.edition; close(); S.ui.sheet = { type: 'wiki', ed: WIKI_EDITIONS.includes(ed) ? ed : 'tb', id: null, jump: 0 }; },

@@ -115,7 +115,7 @@ const SHEETS = {
   wiki() {
     const sh = S.ui.sheet;
     return sheet('Character wiki', `<div class="wiki-lists"${sh.id ? ' hidden' : ''}>${wikiEditions(sh.ed)}<div data-wiki-list="${sh.ed}">${wikiList(sh.ed)}</div></div>
-      <div class="wiki-slot">${sh.id ? wikiPage(sh.id) : ''}</div>`, { wide: true, footer: wikiFoot(!!sh.id) });
+      <div class="wiki-slot">${sh.id ? wikiPage(sh.id) : ''}</div>`, { wide: true, footer: wikiFoot(sh) });
   },
   showpick() {
     const sh = S.ui.sheet, entry = SHOWS[sh.id][sh.tab][sh.n], roles = script(S.game.edition).roles, play = inPlay();

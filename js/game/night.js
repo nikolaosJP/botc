@@ -26,7 +26,7 @@ const SHOWS = {
   washerwoman: { first: [{ label: 'A Townsfolk token', fromRem: 'Townsfolk', pick: ['townsfolk'], count: 1 }] },
   librarian: { first: [{ label: 'An Outsider token', fromRem: 'Outsider', pick: ['outsider'], count: 1 }] },
   investigator: { first: [{ label: 'A Minion token', fromRem: 'Minion', pick: ['minion'], count: 1 }] },
-  undertaker: { other: [{ label: 'The executed player', seat: true, hint: 'Died Today' }] },
+  undertaker: { other: [{ label: 'Who died by execution', seat: true, hint: 'Died Today' }] },
   ravenkeeper: { other: [{ label: 'The chosen player', seat: true }] },
   scarletwoman: { other: [{ label: 'You are + the Demon', words: 'You are', from: 'demon' }] },
   // Bad Moon Rising

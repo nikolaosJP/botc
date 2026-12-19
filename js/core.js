@@ -6,6 +6,9 @@
 
 
 const { roles: ROLES, editions: EDITIONS, night: NIGHT, special: SPECIAL } = DATA;
+// Use the wiki wording everywhere, without the article's outer quotation marks.
+for (const [id, entry] of Object.entries(WIKI)) ROLES[id].ability = entry.ability.replace(/^"|"$/g, '');
+
 const TEAMS = ['townsfolk', 'outsider', 'minion', 'demon'];
 const TEAM_LABEL = { townsfolk: 'Townsfolk', outsider: 'Outsiders', minion: 'Minions', demon: 'Demons', traveller: 'Travellers' };
 // Townsfolk, Outsiders, Minions, Demons for each player count.
@@ -42,6 +45,10 @@ const shuffle = (a) => {
   for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 };
+// The script reference and the drawer share the same night sequence.
+const scriptNight = (sc, tab) => NIGHT[tab].filter((id) =>
+  SPECIAL[id] ? SPECIAL[id][tab] : sc.roles.includes(id) && ROLES[id][tab]);
+
 const script = (id) => EDITIONS[id] ?? S.scripts[id];
 const ORDER = ['townsfolk', 'outsider', 'minion', 'demon', 'traveller'];
 const byTeam = (ids) => ids.sort((a, b) => ORDER.indexOf(ROLES[a].team) - ORDER.indexOf(ROLES[b].team));

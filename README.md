@@ -37,7 +37,7 @@ This app is a modified version of **[BotC Grimoire](https://github.com/btroussel
 **[Benoît Roussel](https://github.com/btroussel)** and contributors.
 The design, artwork, layout, scenery, character data and much of the behaviour come from that project.
 This version rebuilds it as a single local page, without accounts, saving or sharing, and adds a few features
-such as the Chronicle, a rules reader, a paraphrased character wiki and a character sheet QR code.
+such as the Chronicle, a rules reader, an offline character wiki and a character sheet QR code.
 All credit for the original app goes to its author. Please support and star
 [the original project](https://github.com/btroussel/botcgrimoire).
 
@@ -45,6 +45,9 @@ BotC Grimoire is released under the MIT licence. Its copyright notice is kept in
 
 The QR code encoder in `qr.js` is generated from the [`qr`](https://github.com/paulmillr/qr) package by
 Paul Miller (MIT).
+
+The offline character articles and [Rules Explanation](https://wiki.bloodontheclocktower.com/Rules_Explanation)
+come from The Pandemonium Institute’s [Blood on the Clocktower Wiki](https://wiki.bloodontheclocktower.com/).
 
 ## Not official
 

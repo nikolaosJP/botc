@@ -1,9 +1,12 @@
 'use strict';
 // Scripts, History and the Settings page.
 
+const scriptWikiLink = (ed = '') => `<button type="button" class="link quiet-link script-wiki" data-a="scriptwiki" data-ed="${esc(ed)}" aria-haspopup="dialog">${icon('book', 14)}Read character wiki</button>`;
+
 function scriptsView() {
   return page('Scripts', `${section('Editions')}${Object.keys(EDITIONS).map((id) => scriptRow(id, `#/scripts/${id}`)).join('')}
-    ${Object.keys(S.scripts).length ? `${section('Your scripts')}${Object.keys(S.scripts).map((id) => scriptRow(id, `#/scripts/${id}`)).join('')}` : ''}`);
+    ${Object.keys(S.scripts).length ? `${section('Your scripts')}${Object.keys(S.scripts).map((id) => scriptRow(id, `#/scripts/${id}`)).join('')}` : ''}
+    ${scriptWikiLink()}`);
 }
 function scriptView(id) {
   const sc = script(id);
@@ -11,13 +14,36 @@ function scriptView(id) {
   const teams = [...TEAMS, 'traveller'].map((t) => {
     const ids = sc.roles.filter((r) => ROLES[r].team === t);
     return ids.length ? teamSection(t, TEAM_LABEL[t], `<div class="pick-list">${ids.map((r) =>
-      `<div class="pick ${t} on"><img src="${art(r)}" alt=""><span><b>${esc(ROLES[r].name)}</b><span>${esc(ROLES[r].ability)}</span></span></div>`).join('')}</div>`) : '';
+      `<button type="button" class="pick ${t} on" data-a="scriptwiki" data-role="${r}" aria-haspopup="dialog" title="Read character wiki"><img src="${art(r)}" alt=""><span><b>${esc(ROLES[r].name)}</b><span>${esc(ROLES[r].ability)}</span></span></button>`).join('')}</div>`) : '';
   }).join('');
   return page(sc.name, `<div class="script-head"><img src="${logo(id)}" alt=""><span><b>${esc(sc.name)}</b><span>${S.scripts[id] ? '' : 'by '}${esc(sc.author)}</span></span>
     <button type="button" class="link quiet-link qr-link" data-a="scriptqr" data-ed="${esc(id)}">${icon('qr', 15)}QR code</button>
     ${S.scripts[id] ? `<a class="btn" href="#/compose/scripts/${id}">${icon('edit', 18)}Edit</a>` : ''}</div>
-    ${playersPanel(S.playerCount ?? 7)}${teams}`, { full: false, back: '#/scripts' });
+    <p class="script-note">Tap a character to read their wiki entry.</p>
+    ${teams}${scriptReference(sc)}`, { full: false, back: '#/scripts' });
 }
+
+function scriptReference(sc) {
+  const counts = Object.keys(COUNTS);
+  const cells = (tag, value) => counts.map((n) =>
+    `<${tag}${tag === 'th' ? ' scope="col"' : ''}${Number(n) === S.playerCount ? ' class="selected"' : ''}>${value(n)}</${tag}>`).join('');
+  const order = (tab, title) => `<section><h3>${esc(title)}</h3>
+    <ol class="script-order" aria-label="${title}">${scriptNight(sc, tab).map((id) => {
+      const name = SPECIAL[id]?.name ?? ROLES[id].name;
+      const src = SPECIAL[id] ? `assets/night/${id}.webp` : art(id);
+      const info = id === 'minioninfo' || id === 'demoninfo';
+      return `<li><img src="${src}" alt=""><span>${esc(name)}${info ? ' (7+)' : ''}</span></li>`;
+    }).join('')}</ol></section>`;
+  return `${section('Player counts')}
+    <table class="script-counts" aria-label="Base player counts">
+      <thead><tr><th scope="col">Players</th>${cells('th', n => n)}</tr></thead>
+      <tbody>${TEAMS.map((team, i) => `<tr class="${team}"><th scope="row">${TEAM_LABEL[team]}</th>${cells('td', n => COUNTS[n][i])}</tr>`).join('')}</tbody>
+    </table>
+    <p class="script-note">Exclude Travellers from the player count. Apply character setup changes after counting.</p>
+    ${section('Player order at night')}
+    <div class="script-nights">${order('first', 'First night')}${order('other', 'Other nights')}</div>`;
+}
+
 function historyView() {
   const rows = S.past.map((g) => `<details class="past-game"><summary class="row static"><img src="${logo(g.edition)}" alt=""><span><b>${esc(g.name)}</b>
     <span>${g.players} players · ${g.winner ? `${g.winner} won` : 'No winner recorded'}</span><small>${esc(g.when)}</small></span>${(g.log ?? []).length ? `<small class="open-bio">Chronicle ${icon('chevronDown', 16)}</small>` : ''}</summary>

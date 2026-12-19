@@ -19,15 +19,16 @@ const disguiseRow = (of, shown) => `<div class="disguise">${shown
   ? `<img src="${art(shown)}" alt=""><span>${esc(ROLES[of].name)} sees: <b>${esc(ROLES[shown].name)}</b></span>
      <button type="button" class="link" data-a="disguise" data-of="${of}">Change</button><button type="button" class="link" data-a="cleardisguise" data-of="${of}">Clear choice</button>`
   : `<button type="button" class="btn small" data-a="disguise" data-of="${of}">${icon('show', 18)}Choose what the ${esc(ROLES[of].name)} sees</button><small>Or the deal picks one.</small>`}</div>`;
-// How many players, and what that many are made of, as one panel: each column a value over its label.
 function playersPanel(count) {
   const n = COUNTS[count];
-  return `<div class="players-panel">
-    <div class="pp-col pp-count"><small>Players</small><div class="pp-stepper">
-      <button type="button" data-a="fewer" aria-label="Fewer players" ${count <= 5 ? 'disabled' : ''}>${icon('minus', 16)}</button><b>${count}</b>
-      <button type="button" data-a="more" aria-label="More players" ${count >= 15 ? 'disabled' : ''}>${icon('add', 16)}</button></div></div>
-    ${TEAMS.map((t, ti) => `<div class="pp-col ${t}${n[ti] ? '' : ' none'}"><small>${n[ti] === 1 ? TEAM_LABEL[t].replace(/s$/, '') : TEAM_LABEL[t]}</small><b>${n[ti]}</b></div>`).join('')}
-  </div>`;
+  return `<section class="players-panel" aria-label="Player count and team breakdown">
+    <div class="pp-stepper">
+      <button type="button" class="btn primary" data-a="fewer" aria-label="Fewer players" ${count <= 5 ? 'disabled' : ''}>${icon('minus', 20)}</button>
+      <output>${count} players</output>
+      <button type="button" class="btn primary" data-a="more" aria-label="More players" ${count >= 15 ? 'disabled' : ''}>${icon('add', 20)}</button>
+    </div>
+    ${TEAMS.map((t, i) => `<div class="pp-col ${t}"><b>${n[i]}</b><span>${n[i] === 1 ? TEAM_LABEL[t].replace(/s$/, '') : TEAM_LABEL[t]}</span></div>`).join('')}
+  </section>`;
 }
 // A team's section on a list page: tapping its heading folds it away. Travellers start folded.
 const folded = () => (S.folded ??= new Set(['traveller']));

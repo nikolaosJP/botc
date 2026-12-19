@@ -88,11 +88,9 @@ const TABS = 32, TOOLBAR = 68, EDGE = 12; // TABS: the index tabs' width, slimme
 // Both in screen pixels, at the interface's scale u.
 const compactWidth = (vw, pocket, u) => (pocket ? Math.max(168, Math.min(240, vw - TABS - 320)) : (vw <= 480 ? 168 : 192) * u);
 const maximumWidth = (vw, u) => Math.max(0, Math.min(540 * u, vw <= 480 ? vw - TABS - 8 : Math.floor(vw * 0.6)));
-// The interface's scale: 1 on a phone and in any window whose shorter side is under 640 px, then
-// rising smoothly with that side, to about 1.15 on a tablet, 1.2 on a laptop, 1.5 on a 1080p monitor
-// and 1.9 on a 1440p one. The controls, the paper, the menus and the sheets are drawn at it (css: --ui), so they
-// keep their size beside seats that grow with the screen; the board's layout works in it too.
-const uiScale = () => Math.round(Math.min(1.9, Math.max(1, 1 + (Math.min(innerWidth, innerHeight) - 640) / 860)) * 1000) / 1000;
+// Keep normal text and control sizes through laptop resolutions. Only add a
+// little space on taller displays, so the drawer stays useful at desktop widths.
+const uiScale = () => 1 + Math.min(0.12, Math.max(0, Math.min(innerWidth, innerHeight) - 900) / 4500);
 const widenKey = () => `<button type="button" class="icon-btn ink widen" data-a="widen" aria-label="${S.ui.wide ? 'Narrower' : 'Wider'}" title="${S.ui.wide ? 'Narrower: beside the seats' : 'Wider: the whole paper'}">${icon(S.ui.wide ? 'chevronRight' : 'back', 18)}</button>`;
 // CSS resolves the device insets in pixels, including landscape cutouts.
 function safeViewport() {
@@ -107,12 +105,15 @@ function boardFrame(g, drawer) {
   const pocket = upright ? vw < 600 : vh < 500; // a phone, either way up
   // The controls' sizes in screen pixels: the interface's own, at its scale.
   const u = uiScale(), T = TABS * u, TB = TOOLBAR * u, E = EDGE * u;
-  const mw = maximumWidth(vw, u), cw = Math.min(compactWidth(vw, pocket, u), mw);
+  const compact = vw < 1200 || vh < 560;
+  const boardMinimum = compact ? 320 : upright ? 520 : 760;
+  const available = vw - T - boardMinimum;
+  // Keep the expanded drawer beside the seats on desktop, including small laptops.
+  const mw = Math.min(maximumWidth(vw, u), compact ? Infinity : available);
+  const cw = Math.min(compactWidth(vw, pocket, u), mw);
   // While the paper is pulled by hand its width follows the finger and the seats wait where they were.
   const pull = drawer ? S.ui.pull : null;
   const stop = S.ui.wide ? mw : cw, dw = pull ? pull.w : stop;
-  // A screen this size keeps the board beside the paper narrower than a large one does.
-  const compact = vw < 1200 || vh < 560;
   const short = vh < 560;
   const well = phone ? 46 : 62; // the Demon's bluffs: the original's sizes
   const bluffs = { width: (3 * (well + 2) + 2) * u, height: (well + 2 + (short ? 0 : 16)) * u };
@@ -121,11 +122,13 @@ function boardFrame(g, drawer) {
   const toolbar = { left: vw - E - 48 * u, top: E, width: 48 * u, height: 50 * u };
   const choosing = !!(S.ui.placing || S.ui.choosing) && !g.hidden;
   const n = g.seats.length;
+  // Leave room for reminders around each seat, even on a sparse desktop board.
+  const seatLimit = pocket ? SEAT_METRICS.maximum : Math.min(128, 96 + 4 * Math.floor(Math.min(vw, vh) / 144));
   // The seats in the column a paper of some width leaves them.
   const seated = (reserve, docked) => {
     const side = T + reserve, columnWidth = vw - side;
     // Keep the plaque clear of the list when the board has room for both corners.
-    const plaqueOffset = compact && docked && vw - dw >= (phone ? 350 : 390) ? dw : 0;
+    const plaqueOffset = docked && vw - dw >= (phone ? 350 : 390) ? dw : 0;
     // Beside the seats the paper's own top row asks for the player; over them it steps away, and
     // the words stand in a band at the foot.
     const asking = compact && docked && choosing;
@@ -135,17 +138,17 @@ function boardFrame(g, drawer) {
     const controls = { top: [keys, toolbar], bottom: statusHeight ? [] : [
       { left: E, top: vh - E - bluffs.height, ...bluffs },
       { left: vw - plaqueOffset - E - plaqueW * u, top: vh - E - plaqueH * u, width: plaqueW * u, height: plaqueH * u }] };
-    const around = fitRingAroundControls({ width: columnWidth, height: vh - statusHeight }, n, controls);
+    const around = fitRingAroundControls({ width: columnWidth, height: vh - statusHeight }, n, controls, seatLimit);
     // When it can't, the seats take the band between the toolbar and the foot, and scroll if they must.
     const band = Math.max(0, vh - TB - footHeight);
-    const ring = around?.geometry ?? fitRing({ width: columnWidth, height: band }, n);
+    const ring = around?.geometry ?? fitRing({ width: columnWidth, height: band }, n, seatLimit);
     return { side, columnWidth, plaqueOffset, asking, statusHeight, ring, top: around ? around.top : TB,
       visible: vh - (around ? statusHeight : footHeight) - (around ? around.top : TB) };
   };
   // The seats give the paper its width while they keep a board worth reading: the original's 520 px
   // upright or 760 on its side where a card also opens beside them, and 320 px on smaller screens.
   // A narrower column holds a ring but leaves no room between its seats for their reminders.
-  const roomBeside = (w) => vw - T - w >= (compact ? 320 : upright ? 520 : 760);
+  const roomBeside = (w) => w <= available;
   const reserve = !drawer ? 0 : pull ? pull.reserve : roomBeside(stop) ? stop : roomBeside(cw) ? cw : 0;
   const docked = !!drawer && !pull && reserve >= stop; // the paper covers no seat
   const seats = seated(reserve, docked);
@@ -273,7 +276,7 @@ function railView(frame = lastFrame) {
     body = bioView(g);
   } else if (tab) {
     body = nightRows(tab).map((id) => (SPECIAL[id] ? refRow(id, SPECIAL[id].name, `assets/night/${id}.webp`, SPECIAL[id][tab], [], 'special')
-      : refRow(id, ROLES[id].name, art(id), ROLES[id][tab], seatsOf(id)))).join('');
+      : refRow(id, ROLES[id].name, art(id), NIGHT_HINTS[id] ?? ROLES[id][tab], seatsOf(id)))).join('');
   }
   const tabIcon = { chars: icon('script', 18), first: `${icon('order', 18)}<sup>1</sup>`, other: `${icon('order', 18)}<sup>2+</sup>`, bio: icon('book', 18) };
   const segment = `<div class="segment"><button type="button" class="${S.ui.all ? '' : 'on'}" data-a="inplay">In play</button><button type="button" class="${S.ui.all ? 'on' : ''}" data-a="all">All</button></div>`;
@@ -290,8 +293,7 @@ const seatsOf = (id) => S.game.seats.flatMap((st, i) => (st.role === id || st.sh
 // The steps of tonight's order, as the drawer lists them: in play only, unless All is chosen.
 function nightRows(tab) {
   const g = S.game, play = inPlay(), all = S.ui.all;
-  return NIGHT[tab].filter((id) => (SPECIAL[id] ? !!SPECIAL[id][tab]
-    : ROLES[id][tab] && script(g.edition).roles.includes(id) && (all || play.has(id))));
+  return scriptNight(script(g.edition), tab).filter((id) => SPECIAL[id] || all || play.has(id));
 }
 function refRow(id, name, img, text, seats, kind = ROLES[id]?.team ?? '') {
   const reading = S.ui.drawer === 'chars';

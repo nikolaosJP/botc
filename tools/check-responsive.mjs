@@ -15,7 +15,7 @@ for (const [, src] of read('index.html').matchAll(/<script src="([^"]+)"/g)) {
 }
 const { S, ACTIONS } = runInContext('({ S, ACTIONS })', context);
 const sizes = [[320,568], [360,640], [375,667], [390,844], [430,932], [768,1024],
-  [820,1180], [1024,1366], [1280,720], [1440,900], [1920,1080]];
+  [820,1180], [1024,1366], [1280,720], [1440,900], [1920,1080], [2560,1440]];
 let cases = 0;
 for (const count of [5, 10, 15]) {
   S.setup = { edition: 'tb', count, picked: new Set(), shows: {} };
@@ -34,8 +34,9 @@ for (const count of [5, 10, 15]) {
         const f = runInContext('lastFrame', context);
         assert(f.ring.size >= 44 && f.ring.band.width <= f.columnWidth && f.visible > 0);
         assert(!html.includes('NaN'));
-        // The paper's widths are the interface's own at its scale: 1 on a phone, more on a bigger screen.
-        assert(f.u >= 1 && f.u <= 1.9 && (Math.min(width, height) > 640 || f.u === 1));
+        assert(f.u >= 1 && f.u <= 1.12);
+        if (Math.min(width, height) <= 900) assert.equal(f.u, 1);
+        if (!f.pocket) assert(f.ring.size <= 128);
         assert(f.dw + 32 * f.u <= width + 0.01);
         // The four tabs keep the right edge at every size, and the paper has its two stops.
         assert.equal((html.match(/class="tab[ "]/g) ?? []).length, 4);
@@ -47,6 +48,10 @@ for (const count of [5, 10, 15]) {
           assert([0, f.cw, f.dw].includes(f.reserve));
           assert.equal(f.docked, f.reserve >= f.dw);
           assert.equal(f.covering, !f.docked);
+          if (!f.compact) {
+            assert(f.docked, "Desktop drawers must leave the seats visible");
+            assert.equal(f.plaqueOffset, f.dw);
+          }
           if (width - f.dw - 32 * f.u >= 320 && width < 1200) assert(f.docked);
           if (f.reserve && width < 1200) assert(f.columnWidth >= 320);
           if (f.pocket && height > width) assert(f.covering && f.reserve === 0); // an upright phone: the paper lies over the seats, which stay put
@@ -117,3 +122,24 @@ for (const drawer of ['chars', 'first']) {
   assert.equal(S.ui.drawer, drawer);
 }
 console.log('Wiki popup checks passed');
+
+// Script references follow the same sequence as the All tab, including custom scripts.
+const { EDITIONS, WIKI, ROLES, COUNTS } = runInContext('({ EDITIONS, WIKI, ROLES, COUNTS })', context);
+for (const [id, role] of Object.entries(ROLES)) {
+  assert.equal(role.ability, WIKI[id].ability.slice(1, -1));
+  assert.doesNotMatch(context.wikiPage(id), /Offline revision|wiki\.bloodontheclocktower/);
+}
+S.scripts.sample = { name: 'Sample', author: '', roles: ['chef', 'imp', 'monk'] };
+S.ui = { all: true };
+for (const id of [...Object.keys(EDITIONS), 'sample']) {
+  S.game.edition = id;
+  const html = context.scriptView(id);
+  assert.equal((html.match(/<td[ >]/g) ?? []).length, Object.keys(COUNTS).length * 4);
+  const orders = [...html.matchAll(/<ol class="script-order"[^>]*>(.*?)<\/ol>/gs)];
+  assert.equal(orders.length, 2);
+  for (const [i, tab] of ['first', 'other'].entries()) {
+    const ids = [...orders[i][1].matchAll(/<img src="assets\/\w+\/(\w+?)(?:_[ge])?\.webp"/g)].map(m => m[1]);
+    assert.deepEqual(ids, Array.from(context.nightRows(tab)));
+  }
+}
+console.log('Offline descriptions, script counts and night orders passed');
