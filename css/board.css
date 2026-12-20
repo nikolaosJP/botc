@@ -10,6 +10,7 @@
    short or crowded board keeps its seats readable rather than shrinking them. */
 .ring-scroll { position: absolute; z-index: 1; left: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
 .ring { position: absolute; top: 0; }
+.seat-group { display: contents; }
 .seat { position: absolute; translate: -50% -50%; width: var(--s); height: var(--s); border-radius: 50%; cursor: pointer; transition: transform .11s; }
 .seat:active { transform: scale(.96); }
 .seat.sel .token::after { content: ''; position: absolute; inset: -4px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; border: 3px solid var(--accent); box-shadow: 0 0 14px #ffb78188; }

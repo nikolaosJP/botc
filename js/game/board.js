@@ -138,11 +138,17 @@ function boardFrame(g, drawer) {
     const controls = { top: [keys, toolbar], bottom: statusHeight ? [] : [
       { left: E, top: vh - E - bluffs.height, ...bluffs },
       { left: vw - plaqueOffset - E - plaqueW * u, top: vh - E - plaqueH * u, width: plaqueW * u, height: plaqueH * u }] };
-    const around = fitRingAroundControls({ width: columnWidth, height: vh - statusHeight }, n, controls, seatLimit);
+    const bounds = { width: columnWidth, height: vh - statusHeight };
+    const layoutKey = JSON.stringify([bounds, n, controls, seatLimit, TB, footHeight]);
+    if (lastFrame?.layoutKey === layoutKey) {
+      const { ring, top, visible } = lastFrame;
+      return { side, columnWidth, plaqueOffset, asking, statusHeight, ring, top, visible, layoutKey };
+    }
+    const around = fitRingAroundControls(bounds, n, controls, seatLimit);
     // When it can't, the seats take the band between the toolbar and the foot, and scroll if they must.
     const band = Math.max(0, vh - TB - footHeight);
     const ring = around?.geometry ?? fitRing({ width: columnWidth, height: band }, n, seatLimit);
-    return { side, columnWidth, plaqueOffset, asking, statusHeight, ring, top: around ? around.top : TB,
+    return { side, columnWidth, plaqueOffset, asking, statusHeight, layoutKey, ring, top: around ? around.top : TB,
       visible: vh - (around ? statusHeight : footHeight) - (around ? around.top : TB) };
   };
   // The seats give the paper its width while they keep a board worth reading: the original's 520 px
@@ -185,7 +191,20 @@ function remPlace(p, r, k, s, rs, W, H) {
   return { x: p.x + dx * d, y: p.y + dy * d };
 }
 
-function boardView() {
+// A menu or a night step can change highlights without changing the seats.
+function updateHighlights(ring) {
+  for (const seat of ring.querySelectorAll('[data-seat]')) {
+    const i = +seat.dataset.seat;
+    seat.classList.toggle('sel', S.ui.menu?.seat === i || !!S.ui.focus && S.game.seats[i].role === S.ui.focus);
+  }
+  const lit = S.ui.action?.id ?? S.ui.focus;
+  for (const rem of ring.querySelectorAll('[data-rem]')) {
+    const [i, k] = rem.dataset.rem.split(':');
+    rem.classList.toggle('lit', !!lit && S.game.seats[i].rems[k].role === lit);
+  }
+}
+
+function boardView(previousRing) {
   const g = S.game;
   if (!g) { location.hash = '#/'; return ''; }
   // Hidden: every token lies face down and nothing secret is drawn, so the Storyteller can move
@@ -222,25 +241,35 @@ function boardView() {
   const banner = frame.compact ? { left: frame.vw / 2, max: frame.vw - 24, top: frame.vh - 86, foot: true }
     : (gapW >= 300 && clear((gapL + gapR) / 2 - gapW / 2, frame.E, gapW, 48 * frame.u) ? { top: frame.E + 4, left: (gapL + gapR) / 2, max: gapW } : null)
     ?? middle() ?? (frame.upright ? { top: frame.vh - frame.E - 48 * frame.u, left: frame.vw / 2, max: frame.vw - 24, foot: true } : { top: frame.TB, left: frame.vw / 2, max: Math.min(440 * frame.u, frame.vw - 24) });
-  const focusSeats = S.ui.focus ? g.seats.flatMap((st, i) => (st.role === S.ui.focus ? [i] : [])) : [];
+  // Keep the seats mounted across ordinary interactions. Always rebuild
+  // when hiding/revealing roles, resizing the ring, or changing its mode.
+  const placing = !!(S.ui.placing || S.ui.choosing) && !hidden;
+  frame.ringKey = hidden || S.ui.revealing ? null : JSON.stringify([
+    g.seats.length, placing, s, rs, W, H, frame.top, frame.columnWidth, frame.visible,
+  ]);
+  frame.reuseRing = !!frame.ringKey && previousRing?.ringKey === frame.ringKey;
+  frame.seatKeys = [];
   const seats = g.seats.map((st, i) => {
     const p = at[i];
+    const missing = !hidden && g.phase <= 1 ? unprepared(st.role) : [];
+    const key = hidden ? null : JSON.stringify([st, missing]);
+    frame.seatKeys.push(key);
+    if (frame.reuseRing && previousRing.seatKeys[i] === key) return '';
     const rems = hidden ? '' : st.rems.map((r, k) => {
       const at = remPlace(p, r, k, s, rs, W, H);
       // The selected character's own reminders light up with its seat.
       const lit = r.role && r.role === (S.ui.action?.id ?? S.ui.focus);
       return `<span class="rem${lit ? ' lit' : ''}" style="left:${at.x}px;top:${at.y}px" data-rem="${i}:${k}" title="${esc(r.label)}, tap to remove, or drag">${reminderToken(r, rs)}</span>`;
     }).join('');
-    const sel = !hidden && (S.ui.menu?.seat === i || focusSeats.includes(i));
-    return `${rems}<span class="seat${sel ? ' sel' : ''}${hidden ? ' face-down' : ''}${(S.ui.placing || S.ui.choosing) && !hidden ? ' target' : ''}" style="left:${p.x}px;top:${p.y}px;--s:${s}px" ${hidden ? '' : `data-seat="${i}" role="button"`} aria-label="${esc(st.name)}${hidden ? '' : `, ${st.role ? esc(ROLES[st.role].name) : 'no character'}`}">
+    const sel = !hidden && (S.ui.menu?.seat === i || (S.ui.focus && st.role === S.ui.focus));
+    return `<span class="seat-group" data-group="${i}">${rems}<span class="seat${sel ? ' sel' : ''}${hidden ? ' face-down' : ''}${(S.ui.placing || S.ui.choosing) && !hidden ? ' target' : ''}" style="left:${p.x}px;top:${p.y}px;--s:${s}px" ${hidden ? '' : `data-seat="${i}" role="button"`} aria-label="${esc(st.name)}${hidden ? '' : `, ${st.role ? esc(ROLES[st.role].name) : 'no character'}`}">
       <span class="flipper${hidden || S.ui.revealing ? ' down' : ''}" style="--d:${i * 70}ms"><span class="flip-face"${hidden ? ' aria-hidden="true"' : ''}>${token(st.role, s, { evil: st.evil, dead: st.dead, named: true })}</span>
         <span class="flip-face face-back">${tokenBack(s).replace('class="token"', `class="token${st.dead ? ' dead' : ''}"`)}</span></span>${st.dead && st.ghost ? ghostSkull : ''}
       ${st.shown && !hidden ? `<span class="shown" title="Sees the ${esc(ROLES[st.shown].name)}">${token(st.shown, Math.round(s * 0.4), { named: false })}</span>` : ''}
-      ${!hidden && g.phase <= 1 && unprepared(st.role).length ? `<span class="prep-badge" title="Setup needed before the first night: ${esc(unprepared(st.role).join(', '))}"></span>` : ''}
-      <span class="seat-name">${esc(st.name)}</span>${hidden || S.ui.placing || S.ui.choosing ? '' : addBadge(st, p, s, W, H, i)}</span>`;
+      ${missing.length ? `<span class="prep-badge" title="Setup needed before the first night: ${esc(missing.join(', '))}"></span>` : ''}
+      <span class="seat-name">${esc(st.name)}</span>${hidden || S.ui.placing || S.ui.choosing ? '' : addBadge(st, p, s, W, H, i)}</span></span>`;
   }).join('');
   const phaseIcon = g.phase === 0 ? 'setup' : g.phase % 2 ? 'order' : 'sun';
-  const placing = (S.ui.placing || S.ui.choosing) && !hidden;
   // The paper is drawn at the interface's scale, so its width is given in its pixels.
   const ui = [frame.pocket && 'pocket', frame.page && 'page', frame.covering && 'covering', frame.plaqueOffset && 'side-plaque', frame.compact && 'compact', frame.phone && 'phone', placing && 'placing', frame.iconTabs && 'icon-tabs', frame.short && 'short', placing && !frame.asking && banner.foot && 'banner-foot'].filter(Boolean).join(' ');
   return `<div class="board${S.ui.revealing ? ' revealing' : ''}">${boardBackground()}<div class="board-ui ${ui}" style="--side:${frame.side / frame.u}px;--drawer:${frame.dw / frame.u}px;--clearance:${frame.clearance}px;--plaque-width:${frame.plaqueW}px">
