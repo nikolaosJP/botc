@@ -33,6 +33,16 @@ const ACTIONS = {
     else { snapshot(); S.game.seats[sh.seat].shown = null; }
     close();
   },
+  deletehistory(t) {
+    const { key, game } = t.dataset;
+    if (!confirm(`Delete ${game} and its Chronicle from History? This cannot be undone.`)) return 'none';
+    try {
+      if (!deleteHistoryGame(key)) return 'none';
+    } catch {
+      alert('The browser could not delete this game. It is still in History.');
+      return 'none';
+    }
+  },
   deletescript(t) { S.ui.sheet = { type: 'deletescript', script: t.dataset.script }; },
   confirmdelete() {
     const id = S.ui.sheet.script;

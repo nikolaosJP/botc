@@ -1,5 +1,5 @@
 'use strict';
-// Scripts, History and the Settings page.
+// Scripts and the Settings page.
 
 const scriptWikiLink = (ed = '') => `<button type="button" class="link quiet-link script-wiki" data-a="scriptwiki" data-ed="${esc(ed)}" aria-haspopup="dialog">${icon('book', 14)}Read character wiki</button>`;
 
@@ -44,13 +44,6 @@ function scriptReference(sc) {
     <div class="script-nights">${order('first', 'First night')}${order('other', 'Other nights')}</div>`;
 }
 
-function historyView() {
-  const rows = S.past.map((g) => `<details class="past-game"><summary class="row static"><img src="${logo(g.edition)}" alt=""><span><b>${esc(g.name)}</b>
-    <span>${g.players} players · ${g.winner ? `${g.winner} won` : 'No winner recorded'}</span><small>${esc(g.when)}</small></span>${(g.log ?? []).length ? `<small class="open-bio">Chronicle ${icon('chevronDown', 16)}</small>` : ''}</summary>
-    ${(g.log ?? []).length ? `<div class="past-bio">${chronicleList(g.log, g.phase ?? 0, true, false)}</div>` : ''}</details>`).join('');
-  return page('History', rows || `<div class="empty-state">${icon('archive', 40)}<b>No games yet</b><span>Games you end this session appear here. They're gone when you refresh the page.</span>
-    <a class="btn primary" href="#/new">${icon('play', 18)}New game</a></div>`);
-}
 // Reminder tokens on the board: three sizes, Medium by default.
 const reminderSizeRow = () => `<div class="setting-row"><span><b>Reminder tokens</b><small>Their size on the board</small></span>
   <span class="segment size">${Object.keys(REMINDER_SIZES).map((k) => `<button type="button" class="${S.reminderSize === k ? 'on' : ''}" data-remsize="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</span></div>`;
@@ -63,7 +56,7 @@ function settingsView() {
       <label class="switch-row"><b>Animate the background</b><input type="checkbox" class="switch" data-animate ${S.animate ? 'checked' : ''}></label>
       ${section('Grimoire')}${reminderSizeRow()}
     </div><div>
-      ${section('About')}<p class="prose">BotC Grimoire is a fan project with no affiliation to The Pandemonium Institute. This local copy runs from a plain page and keeps nothing once you refresh.</p>
+      ${section('About')}<p class="prose">BotC Grimoire is a fan project with no affiliation to The Pandemonium Institute. Finished games and their Chronicles are saved in this browser. Refreshing clears a game in progress.</p>
       <p class="prose"><a href="https://github.com/btroussel/botcgrimoire" target="_blank" rel="noopener">Source code on GitHub</a></p>
       <img class="ccc" src="assets/community/ccc-parchment.webp" alt="Community created content">
     </div></div>`);

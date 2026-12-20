@@ -1,8 +1,18 @@
 # BoTC App
 
 A lean, offline Storyteller grimoire for *Blood on the Clocktower*, in plain HTML, CSS and JavaScript.
-Open `index.html` in a browser; there is no build step, server or saved data.
+Open `index.html` in a browser. No build step or server is required.
 Play it online at https://botc.hyperkube.dev/.
+
+## Game history
+
+Choose **End game**, then **Good**, **Evil** or **No winner**. History saves the result and
+Chronicle, including player names and roles, in this browser’s local storage. Open the same
+page in the same browser profile to read them again. The hosted site and local files have
+separate storage. Clearing site data, closing a private session or moving a local file can
+make history unavailable. Games in progress are lost on refresh.
+
+To remove one game, expand its entry in **History**, select **Delete game** below the Chronicle and confirm.
 
 ## Layout
 
@@ -24,6 +34,7 @@ js/main.js          routing, rendering and event wiring (loaded last)
 js/data/            character data, Storyteller notes and the wiki text
 js/lib/qr.js        the QR code encoder
 tools/make-data.mjs rebuilds js/data/characters.js, js/lib/qr.js and the copied art from a botcgrimoire checkout
+tools/check-history.mjs     checks completed games across sessions and storage failures (node tools/check-history.mjs)
 tools/check-responsive.mjs  checks the board's frame at phone, tablet and desktop sizes (node tools/check-responsive.mjs)
 assets/             art, fonts and scenery
 ```
@@ -36,7 +47,7 @@ straight from disk. They share one global scope, which is why their order in `in
 This app is a modified version of **[BotC Grimoire](https://github.com/btroussel/botcgrimoire)** by
 **[Benoît Roussel](https://github.com/btroussel)** and contributors.
 The design, artwork, layout, scenery, character data and much of the behaviour come from that project.
-This version rebuilds it as a single local page, without accounts, saving or sharing, and adds a few features
+This version rebuilds it as a single local page, without accounts or cloud storage, and adds a few features
 such as the Chronicle, a rules reader, an offline character wiki and a character sheet QR code.
 All credit for the original app goes to its author. Please support and star
 [the original project](https://github.com/btroussel/botcgrimoire).

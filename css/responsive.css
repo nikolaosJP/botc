@@ -31,7 +31,7 @@
   .settings-list li > .segment.size { margin: 0 0 0 44px; }
 }
 
-/* Touch. Nothing is saved, so a pull at the top of the screen must not reload the game; a second
+/* Touch. A game in progress is unsaved, so a pull at the top of the screen must not reload the game; a second
    tap must not zoom; and a long press on a token or a key must not select it or offer to save its
    picture. Words meant to be read, in the sheets and the lists, can still be selected. */
 html, body { overscroll-behavior: none; }

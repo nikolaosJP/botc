@@ -1,6 +1,6 @@
 'use strict';
 // Constants, the in-memory state and small helpers shared by every part.
-// Everything lives in memory: refresh the page to clear it. The scripts share one global scope and load in
+// Only completed games persist. The scripts share one global scope and load in
 // the order index.html lists them; like the original, the app records the Storyteller's choices and never
 // resolves abilities.
 
@@ -31,7 +31,7 @@ const S = {
   scripts: {}, // imported scripts: id -> { name, author, roles }
   setup: null, // { edition, count, picked: Set }
   game: null,
-  past: [], // games ended this session
+  unsavedGames: [], // session fallback if browser storage is blocked or full
   ui: {}, // { sheet, menu, drawer, panel, card, focus, tab }
 };
 

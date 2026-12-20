@@ -205,7 +205,7 @@ const SHEETS = {
       }).join('')}`, { wide: true });
   },
   endgame() {
-    return sheet('End game', '<p class="prose">Who won? The game moves to History.</p>', {
+    return sheet('End game', '<p class="prose">Who won? The game and its Chronicle will be saved to History in this browser.</p>', {
       footer: `<button type="button" class="btn" data-winner="">No winner</button><button type="button" class="btn good" data-winner="Good">Good</button><button type="button" class="btn primary" data-winner="Evil">Evil</button>`,
     });
   },

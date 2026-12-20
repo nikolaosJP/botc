@@ -285,9 +285,8 @@ document.addEventListener('click', (e) => {
     S.ui = { ...S.ui, card: { words: d.words, back: backTo() }, sheet: null };
     result = 'overlay';
   } else if (d.winner !== undefined) {
-    logText(d.winner ? `${d.winner} won` : 'The game ended with no winner', 'end');
-    S.past.unshift({ edition: g.edition, name: script(g.edition).name, players: g.seats.length, winner: d.winner, when: new Date().toLocaleString(), log: g.log ?? [], phase: g.phase });
-    S.game = null;
+    if (!g) return;
+    finishGame(d.winner);
     close();
     location.hash = '#/history';
     return;
