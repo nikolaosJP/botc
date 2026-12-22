@@ -16,10 +16,11 @@ function cardTokens(roles, width, height) {
   let best = { size: 0, per: roles.length };
   for (let per = roles.length; per >= 1; per--) {
     const rows = Math.ceil(roles.length / per);
-    const size = Math.floor(Math.min(cap, (width - 32 - (per - 1) * gap) / per, (room - (rows - 1) * gap) / rows));
+    const size = Math.floor(Math.min(cap, (width - 48 - (per - 1) * gap) / per, // the card's own margins are 24 a side
+      (room - (rows - 1) * gap) / rows));
     if (size > best.size) best = { size, per };
   }
-  return `<div class="card-tokens" style="gap:${gap}px;max-width:${best.per * best.size + (best.per - 1) * gap}px">${roles.map((id) => cardToken(id, best.size)).join('')}</div>`;
+  return `<div class="card-tokens" style="--gap:${gap}px;max-width:calc(${best.per * best.size + (best.per - 1) * gap}px + var(--slack, 0px))">${roles.map((id) => cardToken(id, best.size)).join('')}</div>`;
 }
 function overlayView() {
   const ui = S.ui, g = S.game;
@@ -80,8 +81,9 @@ function phasePanel() {
 // A sheet's tokens on a phone: as many to a row as keep each at 56 px or more, filling the row,
 // and never larger than they are on a wider screen.
 function gridToken(size) {
-  if (innerWidth >= 600) return size;
-  const room = Math.min(640, innerWidth - 24) - (innerWidth <= 560 ? 20 : 32) - 4, cols = Math.max(3, Math.floor((room + 8) / 64));
+  const vw = screenWidth();
+  if (vw >= 600) return size;
+  const room = Math.min(640, vw - 24) - (vw <= 560 ? 20 : 32) - 4, cols = Math.max(3, Math.floor((room + 8) / 64));
   return Math.min(size, Math.floor((room - (cols - 1) * 8) / cols));
 }
 const tokenGrid = (ids, attr, size, on = () => false) => `<div class="grid">${ids.map((id) =>

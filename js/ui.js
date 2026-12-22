@@ -51,7 +51,7 @@ function arcName(name, size, { fontSize, end = 22, color = '#331c1e', spacing } 
   const estimate = text.length * 0.62 * fs + Math.max(0, text.length - 1) * ls;
   const fit = Math.min(1, (r * (Math.PI - 2 * a)) / estimate);
   const id = `arc${++arcCount}`;
-  return `<svg class="arc" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><path id="${id}" d="M ${x0} ${y} A ${r} ${r} 0 0 0 ${x1} ${y}"/></defs>
+  return `<svg class="arc" data-arc="${size} ${fs} ${end} ${esc(text)}" viewBox="0 0 ${size} ${size}" aria-hidden="true"><defs><path id="${id}" d="M ${x0} ${y} A ${r} ${r} 0 0 0 ${x1} ${y}"/></defs>
     <text fill="${color}" font-family="Grenze_700Bold, Georgia, serif" font-size="${fs * fit}" letter-spacing="${ls * fit}" text-anchor="middle"><textPath href="#${id}" startOffset="50%">${esc(text)}</textPath></text></svg>`;
 }
 const tokenShadow = (size) => {

@@ -143,3 +143,15 @@ for (const id of [...Object.keys(EDITIONS), 'sample']) {
   }
 }
 console.log('Offline descriptions, script counts and night orders passed');
+
+// Older iPads. Safari drops a whole declaration over one unit or name it doesn't know, which has left sheets
+// half off the screen. So dvh is read through --dvh, and masks and backfaces also carry their prefixed names.
+for (const [, href] of read('index.html').matchAll(/<link rel="stylesheet" href="([^"]+)"/g)) {
+  const css = read(href).replace(/\/\*[\s\S]*?\*\//g, '').replace(/@supports \(height: 1dvh\) \{[^}]*\} \}/, '');
+  assert.doesNotMatch(css, /[\d.]dvh\b/, `${href}: use calc(n * var(--dvh))`);
+  for (const name of ['mask-image', 'backface-visibility']) {
+    const count = re => (css.match(re) ?? []).length;
+    assert.equal(count(new RegExp(`(?<!-)\\b${name}:`, 'g')), count(new RegExp(`-webkit-${name}:`, 'g')), `${href}: ${name} needs its -webkit- twin`);
+  }
+}
+console.log('Older Safari style checks passed');

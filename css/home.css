@@ -12,7 +12,7 @@
   --inset: max(20px, env(safe-area-inset-left), env(safe-area-inset-right));
   --crown: calc(env(safe-area-inset-top) + 60px);
   --foot: calc(env(safe-area-inset-bottom) + 13px);
-  --gap: clamp(9px, 1.65dvh, 20px);
+  --gap: clamp(9px, calc(1.65 * var(--dvh)), 20px);
   --button-edge: polygon(0 11px, 11px 0, calc(100% - 11px) 0, 100% 11px, 100% calc(100% - 11px), calc(100% - 11px) 100%, 11px 100%, 0 calc(100% - 11px));
   position: relative; flex: 1; min-height: 0; isolation: isolate;
   display: flex; flex-direction: column; align-items: center;
@@ -54,7 +54,7 @@
 .home-cover .identity { display: flex; flex-direction: column; align-items: center; flex: 1 1 auto; min-height: min-content }
 .home-cover h1 {
   position: relative; width: max-content; max-width: calc(100vw - 24px); margin: 0;
-  color: #fff3d9; font: clamp(40px, min(14vw, 8.6dvh), 86px)/1.07 var(--title);
+  color: #fff3d9; font: clamp(40px, min(14vw, calc(8.6 * var(--dvh))), 86px)/1.07 var(--title);
   text-align: center; text-shadow: 0 2px #68232a, 0 3px 9px #240919a6;
 }
 .home-cover .emblem { width: min(66%, 232px); height: 20px; color: var(--gold); margin-top: 6px }
@@ -70,16 +70,16 @@
 .home-cover .controls { flex: none; margin-top: var(--gap) }
 .home-cover .key {
   width: 100%; padding: 5px 13px; gap: 16px; text-align: left; justify-content: flex-start;
-  font: clamp(22px, 3dvh, 26px)/1.08 var(--title); text-shadow: 0 2px 5px #0f021746;
-  min-height: clamp(46px, 7.3dvh, 70px); border-radius: 6px;
+  font: clamp(22px, calc(3 * var(--dvh)), 26px)/1.08 var(--title); text-shadow: 0 2px 5px #0f021746;
+  min-height: clamp(46px, calc(7.3 * var(--dvh)), 70px); border-radius: 6px;
 }
 .home-cover .key span { min-width: 0; overflow-wrap: anywhere }
 .home-cover .key svg { color: var(--gold) }
 .home-cover .key svg:last-child { margin-left: auto; opacity: .8 }
 .home-cover small { display: block; font: 15px/1.17 var(--body); margin-top: 2px; color: var(--dim) }
 .home-cover .play {
-  justify-content: center; gap: 12px; font-size: clamp(25px, 3.8dvh, 33px); text-align: center;
-  padding: 8px 20px; min-height: clamp(54px, 8.2dvh, 74px);
+  justify-content: center; gap: 12px; font-size: clamp(25px, calc(3.8 * var(--dvh)), 33px); text-align: center;
+  padding: 8px 20px; min-height: clamp(54px, calc(8.2 * var(--dvh)), 74px);
   color: #6a1626; text-shadow: 0 1px #fff5d080;
   filter: drop-shadow(0 3px 6px #16030c66); isolation: isolate;
 }
@@ -139,7 +139,7 @@
 
 /* The chimneys and the painting share the same coordinate system. Only this page takes the painting and its browns. */
 .home-cover.cover-village {
-  background: #281613; --fan-height: clamp(132px, 25dvh, 286px);
+  background: #281613; --fan-height: clamp(132px, calc(25 * var(--dvh)), 286px);
   --village-art: url(../assets/home/village.jpeg);
   --felt: #241411; --feltRaised: #492921; --masthead: #53291e; --wine: #802e20; --line: #945e46;
   --stamp: linear-gradient(155deg,#592117,#983c25,#6f281c);
@@ -180,21 +180,23 @@
   66%  { transform: translate(-39%,-191%) scale(1.6,1.65); opacity: .16 }
   100% { transform: translate(-147%,-290%) scale(2.7,2) rotate(-40deg); opacity: 0 }
 }
+/* The painting at a tablet's size: a tenth of the download and about half the memory. */
+@media (max-width: 1400px) { .home-cover.cover-village { --village-art: url(../assets/home/village-2048.jpeg) } }
 @media (max-aspect-ratio: 173/100) {
   /* Extend the cloud bank above the village without stretching the buildings. */
   .cover-village .landscape::before {
     content: ''; position: absolute; inset: 0 0 44%;
     background: var(--village-art) 50% top / auto 320% no-repeat;
-    mask-image: linear-gradient(black, transparent);
+    -webkit-mask-image: linear-gradient(black, transparent); mask-image: linear-gradient(black, transparent);
   }
   .cover-village .painting {
     top: auto; bottom: 0; translate: -50% 0;
-    mask-image: linear-gradient(transparent,black 12%);
+    -webkit-mask-image: linear-gradient(transparent,black 12%); mask-image: linear-gradient(transparent,black 12%);
   }
 }
 @media (max-aspect-ratio: 11/10) {
-  .home-cover.cover-village { --fan-height: min(42vw, 20dvh); --gap: 1.5dvh; --foot: min(60vw,29dvh) }
-  .cover-village .painting { width: 100%; mask-image: linear-gradient(transparent,black 22%) }
+  .home-cover.cover-village { --fan-height: min(42vw, calc(20 * var(--dvh))); --gap: calc(1.5 * var(--dvh)); --foot: min(60vw,calc(29 * var(--dvh))) }
+  .cover-village .painting { width: 100%; -webkit-mask-image: linear-gradient(transparent,black 22%) ; mask-image: linear-gradient(transparent,black 22%) }
   .cover-village .haze { background: linear-gradient(transparent 85%,#180e0aa8) }
   .cover-village .key:not(.play) { text-shadow: 0 1px 2px #210c1c,0 1px 5px #210c1c }
   .cover-village footer { position: absolute; bottom: calc(11px + env(safe-area-inset-bottom)); width: calc(100% - 2 * var(--inset)); padding: 0 }
@@ -202,14 +204,14 @@
 
 /* A skyline in perspective, lit behind the clock. */
 .home-cover.cover-belfry {
-  --x: 73%; --tower: 100dvh; --light: #fff3da; --gold: #ffcd83; --dim: #c9cbe0;
-  --rule: #a6a8ce55; --fan-height: min(16dvh, 166px); --gap: 1.25dvh;
+  --x: 73%; --tower: calc(100 * var(--dvh)); --light: #fff3da; --gold: #ffcd83; --dim: #c9cbe0;
+  --rule: #a6a8ce55; --fan-height: min(calc(16 * var(--dvh)), 166px); --gap: calc(1.25 * var(--dvh));
   background: linear-gradient(180deg,#0d132d,#20345f 28%,#625784 51%,#e08779 71%,#e7a075 85%,#121a33);
 }
 .cover-belfry .bell-tower, .cover-belfry .roofs { position: absolute; left: var(--x); translate: -50% 0 }
 .cover-belfry .bell-tower { width: var(--tower); top: 0 }
 .cover-belfry .roofs {
-  top: calc(.61 * var(--tower)); width: calc(1.1 * var(--tower)); height: max(42dvh, .44 * var(--tower));
+  top: calc(.61 * var(--tower)); width: calc(1.1 * var(--tower)); height: max(calc(42 * var(--dvh)), .44 * var(--tower));
   background: url(../assets/board/street.svg) center top / 100% auto no-repeat;
 }
 .cover-belfry .landscape::before {
@@ -220,11 +222,11 @@
   background: linear-gradient(90deg, #0b0c21ec 7%, #11132be0 31%, #11142a69 51%, transparent 64%),
     linear-gradient(0deg,#0c0d21 1%, transparent 16%), radial-gradient(ellipse at 68% 47%,transparent 42%,#0a0a2399 99%);
 }
-.cover-belfry .heavens { mask-image: linear-gradient(black 15%, transparent 73%) }
+.cover-belfry .heavens { -webkit-mask-image: linear-gradient(black 15%, transparent 73%) ; mask-image: linear-gradient(black 15%, transparent 73%) }
 .cover-belfry .sheet, .cover-belfry footer { margin-right: 47vw; width: min(36vw,378px) }
 .cover-belfry .sheet { margin-block: auto }
 .cover-belfry .identity { flex-direction: column; margin-bottom: 4px }
-.cover-belfry h1 { font-size: min(11dvh,9.5vw,110px); line-height: .96; letter-spacing: -.025em; text-shadow: 0 3px #523b50,0 5px 15px #101126 }
+.cover-belfry h1 { font-size: min(calc(11 * var(--dvh)),9.5vw,110px); line-height: .96; letter-spacing: -.025em; text-shadow: 0 3px #523b50,0 5px 15px #101126 }
 .cover-belfry h1 span { display: flex; align-items: center; gap: .47em; font-size: .41em; line-height: 1; letter-spacing: .05em; color: var(--gold) }
 .cover-belfry h1 span::before, .cover-belfry h1 span::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg,transparent,#ffc585b3) }
 .cover-belfry h1 span::after { transform: scaleX(-1) }
@@ -242,7 +244,7 @@
 .cover-belfry .key:not(.play) svg:first-child { width: 27px; height: 27px }
 .cover-belfry footer { padding-inline: 5px }
 @media (max-aspect-ratio: 21/20) {
-  .home-cover.cover-belfry { --x: 85%; --tower: min(95dvh,160vw); --fan-height: min(31vw,17dvh); --gap: 1.55dvh }
+  .home-cover.cover-belfry { --x: 85%; --tower: min(calc(95 * var(--dvh)),160vw); --fan-height: min(31vw,calc(17 * var(--dvh))); --gap: calc(1.55 * var(--dvh)) }
   .cover-belfry .haze {
     background: linear-gradient(90deg,#090d23d9 0%, #10112cce 32%, #10112c99 56%,transparent 78%),
       linear-gradient(0deg,#0c0d21 1%,#0f1026a6 23%, transparent 45%);
@@ -251,18 +253,18 @@
   .cover-belfry .intro { left: 50%; width: max-content }
   .cover-belfry .news { right: auto; left: 3vw }
   .cover-belfry footer { width: 100%; margin-right: 0; padding: 0 }
-  .cover-belfry h1 { font-size: min(16.2vw,9.25dvh) }
+  .cover-belfry h1 { max-width: 100%; font-size: min(16.2vw,calc(9.25 * var(--dvh))) } /* two lines, inside its narrow column */
   .cover-belfry .key { padding-inline: 5px; gap: 10px; font-size: clamp(20px,5.48vw,25px) }
   .cover-belfry .play { padding-inline: 11px; font-size: clamp(23px,6.45vw,30px) }
   .cover-belfry .key:not(.play) svg:first-child { width: 24px; height: 24px }
   .cover-belfry .key small { font-size: 14px }
   .cover-belfry .roofs { top: calc(.675 * var(--tower)); background-size: 100% 100% }
-  .cover-belfry .bell-tower { mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) }
+  .cover-belfry .bell-tower { -webkit-mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) ; mask-image: linear-gradient(transparent, black 3% 86%, transparent 100%) }
 }
 
 /* A narrow parchment suspended between the two lanterns. */
 .home-cover.cover-woodland {
-  --gap: clamp(5px,1.15dvh,13px); --fan-height: min(18.5dvh,205px);
+  --gap: clamp(5px,calc(1.15 * var(--dvh)),13px); --fan-height: min(calc(18.5 * var(--dvh)),205px);
   --dim: #69483d; --rule: #a9674670;
   background: #0c2123;
 }
@@ -273,27 +275,27 @@
   background: radial-gradient(ellipse at 50% 62%, #80eddc38, transparent 62%),
     radial-gradient(ellipse 66% 38% at 50% 84%,#ffd29447, transparent 82%);
 }
-.cover-woodland .heavens { z-index: 1; opacity: .53; mask-image: radial-gradient(ellipse at 50% 49%, black 47%,transparent 71%) }
+.cover-woodland .heavens { z-index: 1; opacity: .53; -webkit-mask-image: radial-gradient(ellipse at 50% 49%, black 47%,transparent 71%) ; mask-image: radial-gradient(ellipse at 50% 49%, black 47%,transparent 71%) }
 .cover-woodland .haze {
   background: radial-gradient(ellipse 40% 75% at 50% 54%, transparent 58%,#070d1d23 93%,#050d19a3 151%),
     linear-gradient(0deg,#071620ad,transparent 11%);
 }
 .cover-woodland .lamp {
-  --length: 32dvh; --light-width: min(31vw,36dvh);
-  left: min(14vw,17dvh);
+  --length: calc(32 * var(--dvh)); --light-width: min(31vw,calc(36 * var(--dvh)));
+  left: min(14vw,calc(17 * var(--dvh)));
 }
 .cover-woodland .lamp.far {
-  --length: 24dvh; --light-width: min(27vw,29dvh);
-  left: auto; right: min(15vw,19dvh);
+  --length: calc(24 * var(--dvh)); --light-width: min(27vw,calc(29 * var(--dvh)));
+  left: auto; right: min(15vw,calc(19 * var(--dvh)));
 }
 .cover-woodland .sheet {
-  width: min(444px,83vw); padding: 0 clamp(20px,3vw,39px) min(8.5dvh,80px);
+  width: min(444px,83vw); padding: 0 clamp(20px,3vw,39px) min(calc(8.5 * var(--dvh)),80px);
   --gold: var(--wine); color: var(--ink); isolation: isolate;
   filter: drop-shadow(0 11px 20px #000b12aa);
 }
 .cover-woodland .sheet::before {
   content: ''; position: absolute; z-index: -1; inset: calc(var(--fan-height)*.51) 0 0;
-  --cut: min(6.7dvh,60px);
+  --cut: min(calc(6.7 * var(--dvh)),60px);
   clip-path: polygon(0 0,100% 0,100% calc(100% - var(--cut)),50% 100%,0 calc(100% - var(--cut)));
   background: url(../assets/board/hem.svg) center bottom / 100% calc(var(--cut) * 1.17) no-repeat,
     linear-gradient(90deg, transparent 0 2.45%,#975731b3 2.45% 2.72%,transparent 2.72% 3.42%,#95573199 3.42% 3.62%,transparent 3.62% 96.38%,
@@ -306,19 +308,19 @@
   height: 16px; background: linear-gradient(#37121b,#b77342 18%,#fcdf88 28%,#b56b38 45%,#77411e 70%,#2c1311 94%);
   clip-path: polygon(0 50%,3% 0,4% 25%,6% 25%,6% 0,94% 0,94% 25%,96% 25%,97% 0,100% 50%,97% 100%,96% 75%,94% 75%,94% 100%,6% 100%,6% 75%,4% 75%,3% 100%);
 }
-.cover-woodland h1 { font-size: min(11.9vw,7.15dvh,64px); color: #14392e; text-shadow: 0 1px 0 #fff8df }
+.cover-woodland h1 { font-size: min(11.9vw,calc(7.15 * var(--dvh)),64px); color: #14392e; text-shadow: 0 1px 0 #fff8df }
 .cover-woodland .emblem { color: #915334; width: 56%; height: 17px; margin-top: 2px }
 .cover-woodland .key:not(.play) { text-shadow: 0 1px #fff3da; padding-inline: 8px; gap: 12px }
-.cover-woodland .key:not(.play):hover { background-color: #9039350e }
+@media (hover: hover) { .cover-woodland .key:not(.play):hover { background-color: #9039350e } }
 .cover-woodland .key:focus-visible { outline-color: #6b192b }
 .cover-woodland .key:not(.play) svg:first-child { width: 27px; height: 27px }
-.cover-woodland .play { min-height: clamp(46px,7.5dvh,68px); font-size: clamp(22px,3.55dvh,30px) }
+.cover-woodland .play { min-height: clamp(46px,calc(7.5 * var(--dvh)),68px); font-size: clamp(22px,calc(3.55 * var(--dvh)),30px) }
 .cover-woodland .play small { color: #fff3da }
 .cover-woodland footer { width: min(100%,440px); padding: 0 }
 .cover-woodland .intro { background: #071e20db }
 @media (max-width: 600px) {
-  .cover-woodland .lamp { --length: 15dvh; --light-width: 36vw; left: 12% }
-  .cover-woodland .lamp.far { --length: 12.5dvh; --light-width: 30vw; right: 12% }
+  .cover-woodland .lamp { --length: calc(15 * var(--dvh)); --light-width: 36vw; left: 12% }
+  .cover-woodland .lamp.far { --length: calc(12.5 * var(--dvh)); --light-width: 30vw; right: 12% }
   .cover-woodland .sheet { width: 82vw; padding-inline: 6vw }
   .cover-woodland .key { font-size: clamp(19px,5.7vw,23px) }
   .cover-woodland .key:not(.play) { padding-inline: 4px; gap: 10px }
@@ -328,7 +330,7 @@
 
 /* Keep the play action above the two shortcuts. */
 nav.shortcuts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 3px 0 }
-nav.shortcuts .join { grid-column: 1/-1; justify-content: center; gap: 13px; margin: 2px 0; min-height: clamp(56px,8.5dvh,84px) }
+nav.shortcuts .join { grid-column: 1/-1; justify-content: center; gap: 13px; margin: 2px 0; min-height: clamp(56px,calc(8.5 * var(--dvh)),84px) }
 nav.shortcuts .join span { text-align: center }
 nav.shortcuts .join svg:last-child { margin-left: 0 }
 nav.shortcuts .key:not(.join) {
@@ -348,12 +350,12 @@ nav.shortcuts .key:not(.join) small { display: none }
 .home-cover .identity .cards { min-height: 0; overflow: clip; overflow-clip-margin: 19px }
 .home-cover .intro { width: max-content }
 .cover-belfry[data-current=true] .play { gap: 6px; font-size: clamp(20px,5.5vw,28px) }
-.cover-woodland[data-current=true] { --fan-height: min(16dvh,180px) }
+.cover-woodland[data-current=true] { --fan-height: min(calc(16 * var(--dvh)),180px) }
 .cover-woodland .sheet { min-height: min-content }
-.home-cover .another { font-size: clamp(20px,2.7dvh,24px) }
+.home-cover .another { font-size: clamp(20px,calc(2.7 * var(--dvh)),24px) }
 @media (max-height: 800px), (max-width: 364px) {
   .home-cover nav small { display: none }
-  .home-cover nav .key { min-height: clamp(44px,7dvh,56px) }
+  .home-cover nav .key { min-height: clamp(44px,calc(7 * var(--dvh)),56px) }
   nav.shortcuts .key:not(.join) { padding-block: 9px 5px; gap: 3px; min-height: 68px }
   nav.shortcuts .key:not(.join) svg:first-child { width: 25px; height: 25px }
   .home-cover .another { min-height: 44px; margin-top: 2px }
@@ -361,7 +363,7 @@ nav.shortcuts .key:not(.join) small { display: none }
   .home-cover .play small { font-size: 13px }
   .home-cover .emblem { height: 15px; margin-top: 2px }
   .cover-woodland { --gap: 5px }
-  .home-cover.cover-woodland[data-current=true] { --fan-height: 14dvh }
+  .home-cover.cover-woodland[data-current=true] { --fan-height: calc(14 * var(--dvh)) }
   .cover-woodland .key { padding-block: 4px }
 }
 @media (max-width: 375px) {
@@ -372,7 +374,7 @@ nav.shortcuts .key:not(.join) small { display: none }
   .home-cover footer span { display: none }
   .home-cover footer button:last-child { margin-left: auto }
   .home-cover footer button + button:last-child { margin-left: 0 }
-  .cover-village h1 { font-size: min(13.5vw,7.5dvh) }
+  .cover-village h1 { font-size: min(13.5vw,calc(7.5 * var(--dvh))) }
   .cover-woodland .key:not(.play) { gap: 7px }
   .cover-woodland .key:not(.play) svg:first-child { width: 22px; height: 22px }
   .home-cover .play { padding-inline: 9px; gap: 5px }
@@ -386,18 +388,18 @@ nav.shortcuts .key:not(.join) small { display: none }
   .home-cover[data-current=true] .emblem { display: none }
   .home-cover.cover-village nav .key:not(.join) { font-size: 18px; min-height: 62px }
   .home-cover.cover-village .join { min-height: 44px }
-  .home-cover.cover-belfry[data-current=true] { --fan-height: 13dvh }
+  .home-cover.cover-belfry[data-current=true] { --fan-height: calc(13 * var(--dvh)) }
   .home-cover.cover-belfry[data-current=true] .play { font-size: 20px }
-  .home-cover.cover-woodland { --fan-height: 16dvh }
-  .home-cover.cover-woodland[data-current=true] { --fan-height: 13.6dvh }
+  .home-cover.cover-woodland { --fan-height: calc(16 * var(--dvh)) }
+  .home-cover.cover-woodland[data-current=true] { --fan-height: calc(13.6 * var(--dvh)) }
   .home-cover.cover-woodland .key:not(.play) { min-height: 44px }
 }
 @media (max-aspect-ratio: 11/10) and (max-height: 800px) {
-  .home-cover.cover-village { --foot: 28dvh }
+  .home-cover.cover-village { --foot: calc(28 * var(--dvh)) }
 }
 @media (min-aspect-ratio: 21/20) and (min-width: 520px) {
   .cover-belfry .sheet, .cover-belfry footer { width: clamp(294px,36vw,378px) }
-  .cover-belfry h1 { font-size: min(10.3dvh,10vw,110px) }
+  .cover-belfry h1 { font-size: min(calc(10.3 * var(--dvh)),10vw,110px) }
 }
 @media (min-height: 700px) and (min-aspect-ratio: 21/20) and (max-width: 1040px) {
   .cover-belfry .key { gap: 9px; padding-inline: 8px }
@@ -405,18 +407,18 @@ nav.shortcuts .key:not(.join) small { display: none }
 }
 @media (max-height: 600px) {
   .home-cover .intro, .home-cover .news { top: calc(5px + env(safe-area-inset-top)) }
-  .home-cover.cover-woodland[data-current=true]:not(.side) { --fan-height: 11dvh }
+  .home-cover.cover-woodland[data-current=true]:not(.side) { --fan-height: calc(11 * var(--dvh)) }
 }
 
 /* Centre the menu in the window. Leave room for the parchment and move the clock clear of the buttons. */
 .home-cover.wide { --menu: clamp(416px,36vw,488px) }
 .home-cover.wide .sheet, .home-cover.wide footer { width: var(--menu); margin-right: 0; align-self: center }
 .home-cover.wide footer { padding: 0 }
-.home-cover.wide .play { min-height: clamp(56px,8.4dvh,78px); font-size: clamp(25px,3.8dvh,33px) }
+.home-cover.wide .play { min-height: clamp(56px,calc(8.4 * var(--dvh)),78px); font-size: clamp(25px,calc(3.8 * var(--dvh)),33px) }
 .wide.cover-woodland .sheet { width: calc(var(--menu) + 84px); padding-inline: 42px }
-.wide.cover-belfry { --x: min(86%,50% + 480px); --tower: min(100dvh,72vw); --fan-height: min(20dvh,218px) }
+.wide.cover-belfry { --x: min(86%,50% + 480px); --tower: min(calc(100 * var(--dvh)),72vw); --fan-height: min(calc(20 * var(--dvh)),218px) }
 .wide.cover-belfry :is(.news,.intro) { left: 50%; right: auto; translate: -50% 0 }
-.cover-belfry:is(.wide,.side) .bell-tower { top: auto; bottom: 0; mask-image: linear-gradient(transparent,black 7%) }
+.cover-belfry:is(.wide,.side) .bell-tower { top: auto; bottom: 0; -webkit-mask-image: linear-gradient(transparent,black 7%) ; mask-image: linear-gradient(transparent,black 7%) }
 .cover-belfry:is(.wide,.side) .roofs { top: calc(100% - .39 * var(--tower)) }
 .wide.cover-belfry .haze {
   background: radial-gradient(ellipse 42% 70% at 50% 63%, #0c1028f5 10%,#101630cf 38%, transparent 86%),
@@ -427,7 +429,7 @@ nav.shortcuts .key:not(.join) small { display: none }
 .home-cover.side {
   --inset: max(12px,env(safe-area-inset-left),env(safe-area-inset-right));
   --crown: max(5px,env(safe-area-inset-top)); --foot: max(5px,env(safe-area-inset-bottom));
-  --fan-height: min(37dvh,18vw); --gap: 5px;
+  --fan-height: min(calc(37 * var(--dvh)),18vw); --gap: 5px;
   justify-content: center;
 }
 .home-cover.side .sheet {
@@ -435,8 +437,8 @@ nav.shortcuts .key:not(.join) small { display: none }
   display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 2vw;
   max-height: 100%; translate: none;
 }
-.home-cover.side .identity { --fan-height: min(37dvh,18vw); padding-top: 45px; width: 100% }
-.home-cover.side h1 { font-size: min(10.5dvh,7.1vw,48px); white-space: nowrap; color: var(--light); text-shadow: 0 1px 5px #160918 }
+.home-cover.side .identity { --fan-height: min(calc(37 * var(--dvh)),18vw); padding-top: 45px; width: 100% }
+.home-cover.side h1 { font-size: min(calc(10.5 * var(--dvh)),7.1vw,48px); white-space: nowrap; color: var(--light); text-shadow: 0 1px 5px #160918 }
 .home-cover.side .emblem { display: none }
 .home-cover.side .intro, .home-cover.side .news {
   top: calc(5px + env(safe-area-inset-top)); left: max(25%,50% - 212px); right: auto; translate: -50% 0;
@@ -450,8 +452,8 @@ nav.shortcuts .key:not(.join) small { display: none }
   background: radial-gradient(ellipse 42% 77% at min(75%,50% + 212px) 50%, #110d21f7 15%,#180f22c2 55%,transparent 100%);
 }
 .home-cover.side nav { margin-top: 4px }
-.home-cover.side .key { min-height: clamp(44px,12dvh,58px); padding: 3px 8px; gap: 9px; font-size: clamp(19px, 5.2dvh, 23px) }
-.home-cover.side .play { min-height: clamp(46px,15dvh,68px); font-size: 22px; padding-block: 6px }
+.home-cover.side .key { min-height: clamp(44px,calc(12 * var(--dvh)),58px); padding: 3px 8px; gap: 9px; font-size: clamp(19px, calc(5.2 * var(--dvh)), 23px) }
+.home-cover.side .play { min-height: clamp(46px,calc(15 * var(--dvh)),68px); font-size: 22px; padding-block: 6px }
 .home-cover.side .play small { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block }
 .home-cover.side .key:not(.play) svg:first-child { width: 21px; height: 21px }
 .home-cover.side footer { position: absolute; width: min(320px,44%); left: max(25%,50% - 212px); bottom: 8px; translate: -50% 0; padding: 0 }
@@ -461,15 +463,15 @@ nav.shortcuts .key:not(.join) small { display: none }
 .home-cover.side.cover-village .haze { display: none }
 .home-cover.side.cover-village nav .key:not(.join) { font-size: 18px; padding: 7px 3px 4px; min-height: 58px }
 .home-cover.side.cover-village .join { min-height: 45px }
-.home-cover.side.cover-belfry { --x: 45.5%; --tower: min(100dvh,54vw) }
-.home-cover.side.cover-belfry h1 { font-size: min(16dvh,10vw) }
+.home-cover.side.cover-belfry { --x: 45.5%; --tower: min(calc(100 * var(--dvh)),54vw) }
+.home-cover.side.cover-belfry h1 { font-size: min(calc(16 * var(--dvh)),10vw) }
 .home-cover.side.cover-belfry .haze { background: linear-gradient(90deg, #0b0c21dc 17%, transparent 42% 48%, #11132be6 60%), linear-gradient(0deg,#0c0d21, transparent 15%) }
 .home-cover.side.cover-woodland .sheet { filter: none }
 .home-cover.side.cover-woodland .sheet::before, .home-cover.side.cover-woodland .sheet::after { display: none }
 .home-cover.side.cover-woodland .controls { padding: 10px 12px; background: var(--fiber),#f6e2c2; box-shadow: inset 0 0 0 5px #f7ddb5,inset 0 0 0 6px #a95f40; clip-path: var(--button-edge) }
 .home-cover.side.cover-woodland .landscape::after, .home-cover.side.cover-belfry .landscape::after { display: none }
-.home-cover.side.cover-woodland .lamp { --length: 28dvh; --light-width: 36dvh; left: 7% }
-.home-cover.side.cover-woodland .lamp.far { --length: 23dvh; --light-width: 29dvh; left: 44%; right: auto }
+.home-cover.side.cover-woodland .lamp { --length: calc(28 * var(--dvh)); --light-width: calc(36 * var(--dvh)); left: 7% }
+.home-cover.side.cover-woodland .lamp.far { --length: calc(23 * var(--dvh)); --light-width: calc(29 * var(--dvh)); left: 44%; right: auto }
 @media (max-width: 725px) {
   .home-cover.side .key:not(.play) { font-size: 18px; gap: 5px }
   .home-cover.side .key:not(.play) svg:last-child { display: none !important }
@@ -481,14 +483,14 @@ nav.shortcuts .key:not(.join) small { display: none }
   content: ''; position: absolute; inset: 20% 0 0; background: url(../assets/board/firs.svg) center/100% 100% no-repeat;
 }
 .cover-woodland:not(.side) .identity::before, .cover-woodland:not(.side) .identity::after {
-  content: ''; position: absolute; height: 110dvh; bottom: calc(100% - var(--fan-height)*.51 + 1px); z-index: -2;
+  content: ''; position: absolute; height: calc(110 * var(--dvh)); bottom: calc(100% - var(--fan-height)*.51 + 1px); z-index: -2;
   width: 3px; background: #472921; border-left: 1px solid #a87a4c; border-right: 1px solid #241116;
   box-shadow: 0 0 2px #0007; left: 12%;
 }
 .cover-woodland:not(.side) .identity::after { left: auto; right: 12% }
 @media (min-width: 700px) {
-  .cover-woodland:not(.side) .lamp { --length: 34dvh; --light-width: min(36vw,41dvh) }
-  .cover-woodland:not(.side) .lamp.far { --length: 24dvh; --light-width: min(30vw,34dvh) }
+  .cover-woodland:not(.side) .lamp { --length: calc(34 * var(--dvh)); --light-width: min(36vw,calc(41 * var(--dvh))) }
+  .cover-woodland:not(.side) .lamp.far { --length: calc(24 * var(--dvh)); --light-width: min(30vw,calc(34 * var(--dvh))) }
   .cover-woodland:not(.side) .wood { background-size: 100% 128%; background-position: top }
   .cover-woodland:not(.side) .glow { background: radial-gradient(ellipse 75% 55% at 50% 88%,#ffc87170, transparent 90%), linear-gradient(transparent 46%,#69d2b63d 68%,#082124 97%) }
 }

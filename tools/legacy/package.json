@@ -1,0 +1,8 @@
+{
+  "name": "botc-legacy",
+  "private": true,
+  "description": "Builds legacy.html for browsers older than Safari 14.1. The app itself needs none of this.",
+  "type": "module",
+  "scripts": { "build": "node make.mjs" },
+  "devDependencies": { "esbuild": "^0.25.0", "postcss": "^8.5.0", "postcss-selector-parser": "^7.0.0", "sharp": "^0.34.0" }
+}

@@ -1,0 +1,52 @@
+/* Older Safari: iPads that stop at iPadOS 15 have no container units or queries (16.0) and no color-mix()
+   (16.2). A browser that has them skips this file's rules. Loaded last. */
+
+@supports not (width: 1cqw) {
+  /* What moves in the scenery is placed in container units. It is left out, and the picture stays. */
+  .village-motion, .flock, .shooting-star, .falling-leaves, .fireflies { display: none; }
+  .board-scene .bell-tower { width: min(105vw, calc(60 * var(--dvh))); }
+  .board-scene .lamp { --unit: min(calc(100vw / 390), calc(100 * var(--dvh) / 800)); }
+  .board-scene[data-scene=belfry]::after {
+    background: radial-gradient(ellipse 75% 72% at 50% 46%, transparent 28%, #07091c40 65%,#05081d9c),
+      url(../assets/board/street.svg) center bottom / min(170%, calc(100 * var(--dvh))) 27% repeat-x;
+  }
+  .frieze .bell-tower { left: calc(50% + 24px); width: auto; height: 120%; }
+  .frieze .street {
+    background: linear-gradient(0deg,#101428,transparent 16%),
+      url(../assets/board/street.svg) calc(50% + 24px) bottom / 280px 42% repeat-x,
+      linear-gradient(180deg,#0d132674 20%,transparent 60%);
+  }
+  .frieze .lamp { --light-width: 110px; }
+  .frieze:not(.full) .lamp { --light-width: 50px; }
+  .painting { width: 100%; }
+
+  /* The container queries, asked of the screen: a page is as wide as it. */
+  @media (min-width: 640px) { .pick-list { columns: 2; } }
+  @media (min-width: 900px) { .two-col { grid-template-columns: 1fr 1fr; } }
+  @media (min-width: 900px) { .page main.col:has(.two-col) { max-width: 960px; } }
+  @media (min-aspect-ratio: 5/4) { .board-scene .bell-tower { bottom: 17%; opacity: .44; } }
+  @media (max-width: 480px) {
+    .pp-col { font-size: 13px; }
+    .script-counts :is(th, td) { font-size: 13px; }
+    .script-counts tr > :first-child { width: 72px; }
+    .script-nights { gap: 10px; }
+    .script-order li { font-size: 13px; overflow-wrap: anywhere; }
+  }
+}
+
+/* The tints of css/base.css, mixed by hand from each theme's felt, masthead and wine. */
+@supports not (color: color-mix(in srgb, red, blue)) {
+  :root {
+    --paperInset: rgba(128,29,48,.06); --paperPressed: rgba(128,29,48,.14);
+    --panel: rgba(41,16,26,.9); --plaque: rgba(41,16,26,.81); --wash: rgba(79,23,40,.29); --over: rgba(79,23,40,.19);
+  }
+  [data-theme=belfry] {
+    --paperInset: rgba(39,63,119,.06); --paperPressed: rgba(39,63,119,.14);
+    --panel: rgba(16,21,46,.9); --plaque: rgba(16,21,46,.81); --wash: rgba(26,40,74,.29); --over: rgba(26,40,74,.19);
+  }
+  [data-theme=woodland] {
+    --paperInset: rgba(18,80,65,.06); --paperPressed: rgba(18,80,65,.14);
+    --panel: rgba(8,31,32,.9); --plaque: rgba(8,31,32,.81); --wash: rgba(16,60,50,.29); --over: rgba(16,60,50,.19);
+  }
+  .checklist li.todo, .script-counts .selected { background: var(--paperPressed); }
+}

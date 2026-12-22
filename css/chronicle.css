@@ -16,7 +16,7 @@
 .bio li.k-shown span { color: var(--inkMuted); }
 .bio .x { flex: none; display: grid; place-items: center; width: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; background: none; color: var(--inkMuted); cursor: pointer; opacity: 0; }
 .bio li:hover .x, .bio .x:focus-visible { opacity: 1; }
-.bio .x:hover { color: var(--wine); background: var(--paperInset); }
+@media (hover: hover) { .bio .x:hover { color: var(--wine); background: var(--paperInset); } }
 .bio-empty { margin: 0 12px; font-size: 13px; color: var(--inkMuted); }
 /* History: a past game opens to its biography. */
 .past-game { border-bottom: 1px solid var(--parchmentShade); }

@@ -11,7 +11,7 @@
 .board-ui.short .bluffs small { display: none; }
 .tab-icon { display: none; }
 .board-ui.icon-tabs .tabs { justify-content: flex-start; padding-bottom: 0; }
-.board-ui.icon-tabs .tab { writing-mode: horizontal-tb; rotate: none; display: grid; place-items: center; width: 32px; height: 38px; padding: 0; border-radius: 8px 0 0 8px; }
+.board-ui.icon-tabs .tab { rotate: none; display: grid; place-items: center; width: 32px; height: 38px; padding: 0; border-radius: 8px 0 0 8px; }
 .board-ui.icon-tabs .tab-word { display: none; }
 .board-ui.icon-tabs .tab-icon { display: grid; place-items: center; position: relative; }
 .tab-icon sup { position: absolute; right: -5px; bottom: -4px; font: 9px/10px var(--bold); color: var(--ink); }
@@ -63,7 +63,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; }
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
   --usable-width: calc(100vw - var(--safe-left) - var(--safe-right));
-  --usable-height: calc(var(--visible-height, 100dvh) - var(--safe-top) - var(--safe-bottom));
+  --usable-height: calc(var(--visible-height, calc(100 * var(--dvh))) - var(--safe-top) - var(--safe-bottom));
 }
 .board-ui { inset: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); }
 /* Leave the eye and phase controls available while reading the list. */
@@ -124,7 +124,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; }
 .ref-more > summary::-webkit-details-marker { display: none; }
 .ref-more > summary .icon { transition: rotate .15s; }
 .ref-more[open] > summary .icon { rotate: 90deg; }
-.ref-more > summary:hover { color: var(--wine); }
+@media (hover: hover) { .ref-more > summary:hover { color: var(--wine); } }
 .ref-more-body { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 2px 0 6px 16px; border-left: 1px solid var(--parchmentShade); margin-left: 5px; }
 .ref-more-body section { display: flex; flex-direction: column; gap: 4px; }
 .ref-more-body h4 { margin: 0; font: 10.5px/13px var(--bold); letter-spacing: .06em; text-transform: uppercase; color: var(--inkMuted); }
@@ -134,7 +134,7 @@ img { -webkit-user-drag: none; -webkit-touch-callout: none; }
   font: 12px/15px AtkinsonHyperlegible_400Regular, sans-serif; color: var(--inkMuted);
   text-decoration: underline; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); text-underline-offset: 3px;
 }
-.ref-more-body .wiki-link:hover { color: var(--wine); }
+@media (hover: hover) { .ref-more-body .wiki-link:hover { color: var(--wine); } }
 .drawer .ref { grid-template-columns: 40px minmax(0, 1fr); }
 .board-ui.banner-foot .place-banner { bottom: 6px; }
 @media (pointer: coarse) {

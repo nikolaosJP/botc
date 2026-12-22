@@ -22,7 +22,7 @@ function sheetLink(edition) {
   const sc = script(edition);
   const hash = DATA.editions[edition] ? `#/sheet/${edition}` : `#/sheet/~${sc.roles.join('.')}/${encodeURIComponent(sc.name)}`;
   const local = location.protocol === 'file:' || /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(location.hostname);
-  return local ? `${SITE}${hash}` : `${location.origin}${location.pathname}${hash}`;
+  return local ? `${SITE}${hash}` : `${location.origin}${location.pathname.replace(/legacy\.html$/, '')}${hash}`; // each phone finds its own version
 }
 // A QR code as an SVG. The script's sheet carries a picture drawn by the code itself: a clocktower over
 // a sleeping village, the app's own drawing, fills the code, and each square shows as a dot only where the code's

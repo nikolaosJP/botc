@@ -1,0 +1,32 @@
+/* Corrections for legacy.html, after everything make.mjs works out by itself. */
+
+/* A row of a list is a button, and a button can't be a grid here. */
+.ref { display: flex; flex-wrap: wrap; }
+.ref > img { flex: none; margin-right: 10px; }
+.ref > span { flex: 1 1 0%; min-width: 0; }
+.ref > p { flex: 0 0 100%; }
+.pocket:not(.page) .drawer .ref > img { margin-right: 8px; }
+
+/* The lines beside a heading are pseudo-elements, which no margin for the next item reaches. */
+.sec::before, .team-head::before { margin-right: 8px; }
+.sec::after, .team-head::after, .label::after { margin-left: 10px; }
+.cover-belfry h1 span::before { margin-right: .47em; }
+.cover-belfry h1 span::after { margin-left: .47em; }
+
+/* The margins around a card's tokens take one gap more than the tokens and the gaps between them. */
+.card-tokens { --slack: var(--gap); }
+
+/* Items with a margin of their own as well as the gap. */
+.empty-state > .btn:not(#_) { margin-top: 22px; }
+.disguise { margin-right: 0; }
+@media (max-width: 480px) { .settings-list li > .segment.size:not(#_) { margin: 10px 0 0 44px; } }
+
+/* A summary can't be a flex box here. */
+.ref-more > summary { display: block; }
+.ref-more > summary > .icon { margin-right: 4px; vertical-align: -2px; }
+
+/* Before Safari 11: `flex: 1` in a column as tall as its content is no height at all, and a grid doesn't centre
+   what is placed absolutely in it. */
+.sheet-body { flex: 1 1 auto; }
+.home-cover .fan { left: calc(50% - 125px); top: calc(50% - 92.5px); }
+.tab-word { width: 14px; }

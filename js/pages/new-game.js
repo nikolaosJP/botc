@@ -45,9 +45,9 @@ function newGameView(edition) {
     if (!ids.length) return '';
     const have = ids.filter((id) => st.picked.has(id)).length;
     return teamSection(t, `${TEAM_LABEL[t]} <small>${have} of ${want[ti]}</small>`, `<div class="pick-list">${ids.map((id) => {
-        const pick = `<button type="button" class="pick ${t}${st.picked.has(id) ? ' on' : ''}" data-pick="${id}" aria-pressed="${st.picked.has(id)}">
+        const pick = `<button type="button" class="pick ${t}${st.picked.has(id) ? ' on' : ''}" data-k="${id}" data-pick="${id}" aria-pressed="${st.picked.has(id)}">
         <img src="${art(id)}" alt=""><span><b>${esc(ROLES[id].name)}</b><span>${esc(ROLES[id].ability)}</span></span></button>`;
-        return DISGUISES[id] && st.picked.has(id) ? `<div class="pick-wrap">${pick}${disguiseRow(id, shows[id])}</div>` : pick;
+        return DISGUISES[id] && st.picked.has(id) ? `<div class="pick-wrap" data-k="${id}+">${pick}${disguiseRow(id, shows[id])}</div>` : pick;
       }).join('')}</div>`, !!have);
   }).join('');
   return page('New game', `<div class="script-head"><img src="${logo(edition)}" alt=""><span><b>${esc(sc.name)}</b><span>${S.scripts[edition] ? '' : 'by '}${esc(sc.author)}</span></span>
@@ -85,7 +85,7 @@ function composeView(from, id) {
       const list = ids.filter((id) => ROLES[id].edition === ed);
       const n = list.filter((id) => d.picked.has(id)).length;
       return list.length ? `<h3 class="origin"><img src="${logo(ed)}" alt=""><span>${esc(EDITIONS[ed].name)}</span><small>${n ? `${n} chosen` : ''}</small></h3>
-        <div class="pick-list">${list.map((id) => `<button type="button" class="pick ${t}${d.picked.has(id) ? ' on' : ''}" data-compose="${id}" aria-pressed="${d.picked.has(id)}">
+        <div class="pick-list">${list.map((id) => `<button type="button" class="pick ${t}${d.picked.has(id) ? ' on' : ''}" data-k="${id}" data-compose="${id}" aria-pressed="${d.picked.has(id)}">
           <img src="${art(id)}" alt=""><span><b>${esc(ROLES[id].name)}</b><span>${esc(ROLES[id].ability)}</span></span></button>`).join('')}</div>` : '';
     }).join('');
     return teamSection(t, `${TEAM_LABEL[t]} <small>${have} chosen</small>`, groups, !!have);

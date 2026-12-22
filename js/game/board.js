@@ -90,14 +90,14 @@ const compactWidth = (vw, pocket, u) => (pocket ? Math.max(168, Math.min(240, vw
 const maximumWidth = (vw, u) => Math.max(0, Math.min(540 * u, vw <= 480 ? vw - TABS - 8 : Math.floor(vw * 0.6)));
 // Keep normal text and control sizes through laptop resolutions. Only add a
 // little space on taller displays, so the drawer stays useful at desktop widths.
-const uiScale = () => 1 + Math.min(0.12, Math.max(0, Math.min(innerWidth, innerHeight) - 900) / 4500);
+const uiScale = () => 1 + Math.min(0.12, Math.max(0, Math.min(screenWidth(), screenHeight()) - 900) / 4500);
 const widenKey = () => `<button type="button" class="icon-btn ink widen" data-a="widen" aria-label="${S.ui.wide ? 'Narrower' : 'Wider'}" title="${S.ui.wide ? 'Narrower: beside the seats' : 'Wider: the whole paper'}">${icon(S.ui.wide ? 'chevronRight' : 'back', 18)}</button>`;
 // CSS resolves the device insets in pixels, including landscape cutouts.
 function safeViewport() {
   const style = getComputedStyle(document.documentElement);
   const inset = edge => parseFloat(style.getPropertyValue('--safe-' + edge)) || 0;
   const left = inset('left'), top = inset('top');
-  return { left, top, width: innerWidth - left - inset('right'), height: innerHeight - top - inset('bottom') };
+  return { left, top, width: screenWidth() - left - inset('right'), height: screenHeight() - top - inset('bottom') };
 }
 function boardFrame(g, drawer) {
   const { width: vw, height: vh } = safeViewport();
@@ -244,7 +244,8 @@ function boardView(previousRing) {
   // Keep the seats mounted across ordinary interactions. Always rebuild
   // when hiding/revealing roles, resizing the ring, or changing its mode.
   const placing = !!(S.ui.placing || S.ui.choosing) && !hidden;
-  frame.ringKey = hidden || S.ui.revealing ? null : JSON.stringify([
+  frame.faceUp = !hidden && !S.ui.revealing;
+  frame.ringKey = !frame.faceUp ? null : JSON.stringify([
     g.seats.length, placing, s, rs, W, H, frame.top, frame.columnWidth, frame.visible,
   ]);
   frame.reuseRing = !!frame.ringKey && previousRing?.ringKey === frame.ringKey;
@@ -259,7 +260,7 @@ function boardView(previousRing) {
       const at = remPlace(p, r, k, s, rs, W, H);
       // The selected character's own reminders light up with its seat.
       const lit = r.role && r.role === (S.ui.action?.id ?? S.ui.focus);
-      return `<span class="rem${lit ? ' lit' : ''}" style="left:${at.x}px;top:${at.y}px" data-rem="${i}:${k}" title="${esc(r.label)}, tap to remove, or drag">${reminderToken(r, rs)}</span>`;
+      return `<span class="rem${lit ? ' lit' : ''}" style="left:${at.x}px;top:${at.y}px" data-rem="${i}:${k}" data-k="${esc(`${r.role}|${r.label}`)}" title="${esc(r.label)}, tap to remove, or drag">${reminderToken(r, rs)}</span>`;
     }).join('');
     const sel = !hidden && (S.ui.menu?.seat === i || (S.ui.focus && st.role === S.ui.focus));
     return `<span class="seat-group" data-group="${i}">${rems}<span class="seat${sel ? ' sel' : ''}${hidden ? ' face-down' : ''}${(S.ui.placing || S.ui.choosing) && !hidden ? ' target' : ''}" style="left:${p.x}px;top:${p.y}px;--s:${s}px" ${hidden ? '' : `data-seat="${i}" role="button"`} aria-label="${esc(st.name)}${hidden ? '' : `, ${st.role ? esc(ROLES[st.role].name) : 'no character'}`}">

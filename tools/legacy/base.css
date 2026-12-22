@@ -1,0 +1,4 @@
+/* What newer browsers do without being told. First, so that any rule of the app's own comes after it. */
+button, input, select, textarea { margin: 0; }
+button { align-items: stretch; }
+x-t { min-width: 0; }

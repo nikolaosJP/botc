@@ -9,12 +9,23 @@
 html, body { margin: 0; height: 100%; background: var(--felt); }
 body { font: 16px/22px AtkinsonHyperlegible_400Regular, system-ui, sans-serif; color: var(--ink); -webkit-font-smoothing: antialiased; }
 *, ::before, ::after { box-sizing: border-box; }
-#app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+#app, .from-app { position: fixed; inset: 0; display: flex; flex-direction: column; }
+/* A page or a sheet on its way out, fading above the one that takes its place (js/motion.js). */
+.leaving { position: fixed; inset: 0; z-index: 9; pointer-events: none; animation: leave .18s ease-out forwards; }
+.leaving.from-overlay { z-index: 11; animation-duration: .14s; }
+.leaving * { pointer-events: none !important; }
+.leaving [data-scenery] * { animation-play-state: paused !important; }
+@keyframes leave { to { opacity: 0; } }
+@keyframes appear { from { opacity: 0; } }
 a { color: inherit; }
 button { font: inherit; color: inherit; }
 
 /* ---- from botcgrimoire src/ui/themes.css ---- */
 /* Each book has a cloth, a dark ink that prints on its paper, and its own illumination. */
+/* One hundredth of the visible height. Safari before 15.4 has no dvh, and a length it can't read voids the
+   whole declaration, so js/main.js gives it the height in pixels. */
+:root { --dvh: 1vh; }
+@supports (height: 1dvh) { :root { --dvh: 1dvh; } }
 :root {
   --felt: #29101a; --feltRaised: #4a1f2c; --masthead: #4f1728; --wine: #801d30; --line: #87505a;
   --fieldEdge: #a27a6c; --ink: #331c1e; --inkMuted: #654b45;

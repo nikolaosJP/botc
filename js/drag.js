@@ -21,7 +21,7 @@ document.addEventListener('pointerdown', (e) => {
   drag.home = drag.seats.find((x) => x.i === i);
 });
 // Move the composited image during a drag. The drop commits the position once.
-function dragTo(item, x, y) {
+function carryTo(item, x, y) {
   item.x.style.translate = `calc(-50% + ${x - item.left}px) calc(-50% + ${y - item.top}px)`;
 }
 document.addEventListener('pointermove', (e) => {
@@ -40,15 +40,15 @@ document.addEventListener('pointermove', (e) => {
   if (d.seat) {
     const x = Math.min(W - s / 2, Math.max(s / 2, home.left + dx)), y = Math.min(H - s / 2 - 18, Math.max(s / 2, home.top + dy));
     d.to = { x, y };
-    dragTo(d.self, x, y);
+    carryTo(d.self, x, y);
     // Its reminders sit where they will sit when it's dropped.
     const st = S.game.seats[d.i];
-    for (const r of d.rems) { const at = remPlace({ x, y }, st.rems[r.k], r.k, s, rs, W, H); dragTo(r, at.x, at.y); }
+    for (const r of d.rems) { const at = remPlace({ x, y }, st.rems[r.k], r.k, s, rs, W, H); carryTo(r, at.x, at.y); }
     return;
   }
   // A reminder follows the finger, and shows where it would land.
   const x = d.self.left + dx, y = d.self.top + dy;
-  dragTo(d.self, x, y);
+  carryTo(d.self, x, y);
   const near = (q, r) => Math.hypot(x - q.left, y - q.top) <= r;
   const other = d.seats.filter((q) => q.i !== d.i && near(q, s / 2 + rs / 2)).sort((a, b) => Math.hypot(x - a.left, y - a.top) - Math.hypot(x - b.left, y - b.top))[0];
   const target = other ?? (near(home, remRing(s, rs, 3) + rs) ? home : null);
@@ -115,7 +115,8 @@ document.addEventListener('pointermove', (e) => {
   }
   e.preventDefault();
   S.ui.pull.w = pullWidth(e);
-  app.querySelector('.board-ui')?.style.setProperty('--drawer', `${S.ui.pull.w / lastFrame.u}px`); // in the interface's pixels
+  // Told to the paper alone: on the whole board it would restyle every seat with each move.
+  app.querySelector('.rail')?.style.setProperty('--drawer', `${S.ui.pull.w / lastFrame.u}px`); // in the interface's pixels
 }, { passive: false });
 const endPull = (e) => {
   if (!pull || e.pointerId !== pull.pointer) return;

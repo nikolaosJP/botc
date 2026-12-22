@@ -35,8 +35,13 @@ const S = {
   ui: {}, // { sheet, menu, drawer, panel, card, focus, tab }
 };
 
-const app = document.getElementById('app');
-const overlay = document.getElementById('overlay');
+// Each is replaced by a fresh one when a page or a sheet gives way to another (js/motion.js).
+let app = document.getElementById('app');
+let overlay = document.getElementById('overlay');
+// The size of the page's own box. innerWidth and innerHeight can lag behind a turned iPad, and shrink with a
+// pinch or a keyboard; the box #app fills is what the page is really laid out in.
+const screenWidth = () => app.clientWidth || innerWidth;
+const screenHeight = () => app.clientHeight || innerHeight;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const fmt = (s) => esc(s).replace(/\*([^*]+)\*/g, '<b>$1</b>').replace(/\s*:reminder:/g, '');
 const isEvil = (id) => ['minion', 'demon'].includes(ROLES[id]?.team);

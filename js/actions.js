@@ -197,7 +197,7 @@ const ACTIONS = {
       setTimeout(() => { S.ui.revealing = false; app.querySelector('.board')?.classList.remove('revealing'); }, 450 + flippers.length * 70);
       return 'none';
     }
-    overlay.innerHTML = overlayView();
+    renderOverlay();
     const flippers = app.querySelectorAll('.flipper');
     app.querySelector('.board')?.classList.toggle('hiding', g.hidden);
     flippers.forEach((f) => f.classList.toggle('down', g.hidden));

@@ -31,7 +31,7 @@ function deleteHistoryGame(key) {
 function historyRow(g) {
   const when = new Date(g.endedAt).toLocaleString();
   const chronicle = chronicleList(g.log, g.phase, true, false);
-  return `<details class="past-game"><summary class="row static"><img src="${logo(g.edition)}" alt=""><span><b>${esc(g.name)}</b>
+  return `<details class="past-game" data-k="${esc(g.key)}"><summary class="row static"><img src="${logo(g.edition)}" alt=""><span><b>${esc(g.name)}</b>
     <span>${g.players} players · ${g.winner ? `${g.winner} won` : 'No winner recorded'}</span><small>${esc(when)}</small>
     ${S.unsavedGames.includes(g) ? '<small>Only available in this tab</small>' : ''}</span>
     <small class="open-bio">Chronicle ${icon('chevronDown', 16)}</small></summary>

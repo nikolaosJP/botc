@@ -17,12 +17,13 @@ function wikiNav() {
   const sh = S.ui.sheet, lists = body.querySelector('.wiki-lists'), slot = body.querySelector('.wiki-slot');
   if (sh.id) {
     slot.innerHTML = wikiPage(sh.id);
+    steady(slot);
     lists.hidden = true;
   } else {
     slot.innerHTML = '';
-    lists.querySelectorAll('.wiki-eds button').forEach((b) => b.classList.toggle('on', b.dataset.wikied === sh.ed));
+    lists.querySelectorAll('[data-wikied]').forEach((b) => b.classList.toggle('on', b.dataset.wikied === sh.ed));
     let list = lists.querySelector(`[data-wiki-list="${sh.ed}"]`);
-    if (!list) { list = document.createElement('div'); list.dataset.wikiList = sh.ed; list.innerHTML = wikiList(sh.ed); lists.append(list); }
+    if (!list) { list = document.createElement('div'); list.dataset.wikiList = sh.ed; list.innerHTML = wikiList(sh.ed); lists.append(steady(list)); }
     lists.querySelectorAll('[data-wiki-list]').forEach((l) => { l.hidden = l !== list; });
     lists.hidden = false;
   }
@@ -39,7 +40,7 @@ function wikiPrebuild() {
     if (!ed) return;
     const list = document.createElement('div');
     list.dataset.wikiList = ed; list.hidden = true; list.innerHTML = wikiList(ed);
-    lists.append(list);
+    lists.append(steady(list));
     wikiPrebuild();
   });
 }
@@ -64,7 +65,7 @@ function wikiPage(id) {
   const r = ROLES[id], w = WIKI[id];
   const sections = w.sections.map(({ heading, items }) =>
     `<h3 class="rules-head">${esc(heading)}</h3><ul${heading === 'How to Run' ? ' class="steps"' : ''}>${items.map((text) => `<li>${inkNames(text)}</li>`).join('')}</ul>`).join('');
-  return `<div class="wiki-page"><div class="wiki-top">${token(id, innerWidth < 600 ? 80 : 120, { named: true })}<div><h2>${esc(r.name)}</h2>
+  return `<div class="wiki-page"><div class="wiki-top">${token(id, screenWidth() < 600 ? 80 : 120, { named: true })}<div><h2>${esc(r.name)}</h2>
       <small class="label ${r.team}">${esc(TEAM_LABEL[r.team].replace(/s$/, ''))} · ${esc(DATA.editions[r.edition]?.name ?? '')}</small>
       <p class="wiki-ability">${inkNames(w.ability)}</p></div></div>
     <div class="rules-read"><p class="stage-note">${esc(w.flavour)}</p>${sections}</div></div>`;

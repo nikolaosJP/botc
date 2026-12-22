@@ -3,11 +3,13 @@
 .seat.face-down { cursor: default; }
 .bluffs button:disabled { cursor: default; }
 .sheet-body .end-link { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; }
-/* Hiding the grimoire turns each seat's token over. */
-.flipper { position: relative; display: block; width: var(--s); height: var(--s); transform-style: preserve-3d; transition: transform .5s cubic-bezier(.42,.08,.32,1) var(--d, 0ms); }
-.flipper.down { transform: rotateY(180deg); }
-.flip-face { position: absolute; inset: 0; backface-visibility: hidden; }
-.flip-face.face-back { transform: rotateY(180deg); }
+/* Hiding the grimoire turns each seat's token over: the face in view narrows away, then the other widens
+   in its place. Seen square on, that is what a turn in 3D looks like, but no seat keeps layers of its own
+   for it, and at rest only the face in view is drawn. */
+.flipper { position: relative; display: block; width: var(--s); height: var(--s); }
+.flip-face { position: absolute; inset: 0; transition: transform .25s cubic-bezier(.2,.6,.4,1) calc(var(--d, 0ms) + .25s), visibility 0s calc(var(--d, 0ms) + .25s); }
+.flipper:not(.down) .face-back, .flipper.down .flip-face:not(.face-back) { transform: scaleX(0); visibility: hidden;
+  transition: transform .25s cubic-bezier(.6,0,.8,.4) var(--d, 0ms), visibility 0s calc(var(--d, 0ms) + .25s); }
 .seat.sel .flipper .token::after { content: none; }
 .seat.sel .flip-face:first-child .token::after { content: ''; }
 .board.hiding .rem, .board.hiding .seat .shown, .board.hiding .bluffs .token { opacity: 0; transition: opacity .3s; }
@@ -23,30 +25,34 @@
 /* The day's discussion timer */
 .day-timer { display: flex; align-items: center; justify-content: space-between; padding: 0; margin-bottom: 12px; }
 .day-timer .icon-btn { width: 36px; height: 36px; color: var(--inkMuted); }
-.day-timer .icon-btn:hover:not(:disabled) { color: var(--wine); }
+@media (hover: hover) { .day-timer .icon-btn:hover:not(:disabled) { color: var(--wine); } }
 .timer-row { display: flex; align-items: center; }
 .timer-step { min-width: 36px; min-height: 36px; border: 0; border-radius: 8px; background: none; color: var(--inkMuted); font: 13px AtkinsonHyperlegible_400Regular, sans-serif; cursor: pointer; font-variant-numeric: tabular-nums; }
-.timer-step:hover:not(:disabled) { color: var(--wine); }
-.timer-step:hover:not(:disabled) { background: var(--paperInset); }
+@media (hover: hover) {
+  .timer-step:hover:not(:disabled) { color: var(--wine); }
+  .timer-step:hover:not(:disabled) { background: var(--paperInset); }
+}
 .timer-step:disabled, .icon-btn:disabled { opacity: .4; cursor: default; }
 .day-timer .timer-reading { min-width: 96px; text-align: center; font: 32px/36px var(--bold); color: var(--ink); font-variant-numeric: tabular-nums; }
 .day-timer .timer-reading.up { color: #a32b20; }
 .time-up { margin: -4px 0 12px; text-align: center; color: #a32b20; font-family: var(--bold); }
 /* Back to the previous phase: only for mistakes, so it stays quiet. */
 .quiet-link { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; color: var(--inkMuted); font: 13px AtkinsonHyperlegible_400Regular, sans-serif; text-decoration: none; }
-.quiet-link:hover { color: var(--wine); text-decoration: underline; }
+@media (hover: hover) { .quiet-link:hover { color: var(--wine); text-decoration: underline; } }
 /* The plaque: phase and clock reading open the panel; the key beside the clock starts, pauses or adds time. */
 .plaque .quick-reading { display: flex; align-items: center; gap: 6px; min-height: 34px; padding-top: 4px; margin-top: 2px; border-top: 1px solid #ffe1c230; }
 .plaque .quick-reading .timer-reading { font: 22px/26px var(--bold); font-variant-numeric: tabular-nums; }
 .plaque .quick-reading .timer-reading.up { color: var(--accent); }
 .quick-key { position: absolute; right: 8px; bottom: 8px; display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 4px; border: 0; border-radius: 8px;
   background: var(--parchment); color: var(--wine); cursor: pointer; }
-.quick-key:hover { filter: brightness(1.08); }
+@media (hover: hover) { .quick-key:hover { filter: brightness(1.08); } }
 .quick-key.running { background: var(--line); color: var(--text); }
 .quick-key.last { background: var(--accent); color: #331c1e; font: 14px var(--bold); }
 /* Bluffs still to choose before the first night */
-.well.wanted { border-color: var(--accent); box-shadow: inset 0 1px 4px #0005, 0 0 10px #ffb78180; animation: wanted 1.6s ease-in-out infinite alternate; }
-@keyframes wanted { to { box-shadow: inset 0 1px 4px #0005, 0 0 18px #ffb781cc; } }
+.well.wanted { border-color: var(--accent); position: relative; box-shadow: inset 0 1px 4px #0005, 0 0 10px #ffb78180; }
+/* A glow pulses by fading, which the screen can do without painting it again for every frame. */
+.well.wanted::after { content: ''; position: absolute; inset: -1px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 18px #ffb781cc; animation: glow-pulse 1.6s ease-in-out infinite alternate; }
+@keyframes glow-pulse { from { opacity: 0; } to { opacity: 1; } }
 /* Setup checklist */
 .setup-lead { margin: 0 0 10px; font: 20px/24px var(--display); color: var(--ink); }
 .checklist { list-style: none; margin: 0; padding: 0; border: 1px solid var(--parchmentShade); border-radius: 10px; overflow: hidden; }
@@ -69,7 +75,7 @@
 .check.time .icon { color: var(--ink); stroke-width: 1.8; }
 .check.skip .icon { color: var(--inkMuted); }
 .mini-bluffs { display: flex; gap: 2px; padding: 4px; border: 0; border-radius: 20px; background: none; cursor: pointer; }
-.mini-bluffs:hover { background: var(--paperInset); }
+@media (hover: hover) { .mini-bluffs:hover { background: var(--paperInset); } }
 .mini-stepper { display: flex; align-items: center; }
 .mini-stepper b { min-width: 44px; text-align: center; font: 15px var(--bold); font-variant-numeric: tabular-nums; }
 /* 1) A link in the setup checklist reads as one. */
@@ -79,7 +85,7 @@
 .settings-list li > .segment.size, .settings-list li > .quiet-link { flex: none; }
 .settings-list li.go { padding: 0; }
 .settings-list li.go > :is(a, button) { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 12px; color: inherit; text-decoration: none; cursor: pointer; }
-.settings-list li.go > :is(a, button):hover { background: var(--paperInset); }
+@media (hover: hover) { .settings-list li.go > :is(a, button):hover { background: var(--paperInset); } }
 .settings-list li.go > :is(a, button) > .icon:last-child { flex: none; color: var(--inkMuted); }
 .settings-list li.go > :is(a, button) > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
 .settings-list li.go > button { border: 0; background: none; font: inherit; text-align: left; }

@@ -171,7 +171,7 @@ function bagView(room, free, mode) {
     aria-label="Take face-down token ${d.at + 1}"><div>${tokenBack(D)}</div><span class="shade"></span></button>`).join('') : '';
   return `<div class="bag ${mode}" style="width:${room}px;height:${room}px" data-room="${room}"><div class="bag-cloth" style="left:${room / 2 - 500 * k}px;top:${room / 2 - 490 * k}px;width:${1000 * k}px;height:${1000 * k}px">
     <img src="assets/velvet/bag.webp" alt="" style="filter:${BAG_TINT[S.theme]}"><img src="assets/velvet/drawstring.webp" alt=""></div>
-    <div class="mouth" style="inset:${inset}px">${discs}</div></div>`;
+    <div class="mouth" style="top:${inset}px;right:${inset}px;bottom:${inset}px;left:${inset}px">${discs}</div></div>`;
 }
 
 // Bring a rendered bag to life: paint the pile, run it while it moves, and follow the pointer.
@@ -329,7 +329,7 @@ function drawView() {
   const d = g.draw;
   const free = d.tokens.flatMap((tk, i) => (tk.seat === undefined ? [i] : []));
   const { width, height } = safeViewport();
-  const beside = innerWidth >= 600 && innerHeight <= 560;
+  const beside = screenWidth() >= 600 && screenHeight() <= 560;
   const room = Math.round(Math.min(width - 32, Math.max(240, Math.min(
     beside ? width / 2 : 460, height - (beside ? 80 : 300), 460))));
   const total = Math.min(g.seats.length, d.tokens.length);

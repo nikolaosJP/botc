@@ -18,8 +18,9 @@ function homeView() {
   }[scene];
   const motes = scene === 'woodland' ? '' : `<span class="motes">${Array.from({ length: 18 }, (_, i) =>
     `<i style="left:${(i * 47.31) % 100}%;top:${26 + ((i * 31.7) % 74)}%;animation-delay:${-i * 0.71}s;animation-duration:${6 + (i % 7)}s"></i>`).join('')}</span>`;
-  const side = innerWidth >= 520 && innerHeight <= 600 && innerWidth > innerHeight;
-  const wide = !side && innerWidth >= 900;
+  const vw = screenWidth(), vh = screenHeight();
+  const side = vw >= 520 && vh <= 600 && vw > vh;
+  const wide = !side && vw >= 900;
   const key = (kind, ic, name, href, hint = '') => `<button type="button" class="key ${kind}" data-go="${href}">${icon(ic)}<span>${esc(name)}${hint ? `<small>${esc(hint)}</small>` : ''}</span>${kind !== 'play' ? icon('chevronRight', 18) : ''}</button>`;
   const g = S.game;
   return `<div class="home-cover cover-${scene} is-ready${side ? ' side' : wide ? ' wide' : ''}" data-dealt="true" data-current="${!!g}">

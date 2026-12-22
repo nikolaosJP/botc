@@ -4,6 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>BotC Grimoire</title>
+  <script>
+    // Browsers from before Safari 14.1 can't read this page's scripts and styles: they get legacy.html, made from
+    // the same source by tools/legacy.
+    (function () {
+      var able = false;
+      try { able = CSS.supports('translate', '0px') && !!new Function('a', 'a ??= {}; return a?.b'); } catch (e) { /* no */ }
+      if (!able) location.replace('legacy.html' + location.hash);
+    })();
+  </script>
   <link rel="icon" href="assets/favicon.png">
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/scenery.css">
@@ -17,6 +26,7 @@
   <link rel="stylesheet" href="css/chronicle.css">
   <link rel="stylesheet" href="css/reference.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/compat.css">
 </head>
 <body>
   <div id="app"></div>
@@ -40,6 +50,7 @@
   <script src="js/game/night.js"></script>
   <script src="js/game/draw.js"></script>
   <script src="js/overlays.js"></script>
+  <script src="js/motion.js"></script>
   <script src="js/drag.js"></script>
   <script src="js/actions.js"></script>
   <script src="js/main.js"></script>

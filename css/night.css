@@ -1,15 +1,15 @@
 /* Night actions: an open step under its row in the list (css/responsive.css sets it out). */
 .action-card { display: flex; flex-direction: column; gap: 12px; color: var(--ink); }
 .act-token { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
-.act-token:hover:not(:disabled) .token { filter: brightness(1.08); }
+@media (hover: hover) { .act-token:hover:not(:disabled) .token { filter: brightness(1.08); } }
 .act-token:disabled { opacity: .5; cursor: default; }
 .placed { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border: 1px solid var(--parchmentShade); border-radius: 12px; background: var(--paperInset); color: var(--ink); font-size: 13px; cursor: pointer; }
-.placed:hover { border-color: var(--wine); color: var(--wine); }
+@media (hover: hover) { .placed:hover { border-color: var(--wine); color: var(--wine); } }
 .ref { position: relative; }
 /* Placing: the seats wait for a tap. */
 .seat.target::before { content: ''; position: absolute; z-index: 2; inset: -2px; translate: 0 calc(var(--s) * .0125); border-radius: 50%; pointer-events: none;
-  box-shadow: 0 0 0 3px var(--accent), 0 0 18px #ffb781aa; animation: target-pulse 1.2s ease-in-out infinite alternate; }
-@keyframes target-pulse { to { box-shadow: 0 0 0 3px var(--accent), 0 0 30px #ffb781dd; } }
+  box-shadow: 0 0 0 3px var(--accent), 0 0 24px #ffb781cc; animation: target-pulse 1.2s ease-in-out infinite alternate; }
+@keyframes target-pulse { from { opacity: .68; } to { opacity: 1; } }
 .seat.target { cursor: copy; }
 .place-banner { position: absolute; z-index: 6; top: 14px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 8px; padding: 8px 14px;
   border-radius: 24px; background: var(--masthead); border: 1px solid var(--accent); color: var(--text); font-size: 14px; box-shadow: 0 2px 10px #0008; }
@@ -23,7 +23,7 @@
 .act-row > small { width: 100%; color: var(--inkMuted); font-size: 12px; }
 .chip { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 34px; height: 34px; padding: 0 10px; border: 1px solid var(--fieldEdge);
   border-radius: 8px; background: transparent; color: var(--wine); font: 14px var(--bold); cursor: pointer; font-variant-numeric: tabular-nums; }
-.chip:hover { background: var(--paperInset); }
+@media (hover: hover) { .chip:hover { background: var(--paperInset); } }
 /* 3) Settings rows and the board's gear */
 .setting-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 6px 0 14px; }
 .setting-row > span:first-child { display: flex; flex-direction: column; }
@@ -53,9 +53,9 @@
 .prep small { color: var(--inkMuted); }
 .prep-chip { display: inline-flex; align-items: center; height: 22px; border-radius: 5px; background: #35673522; color: #2f6b34; font-size: 11.5px; white-space: nowrap; }
 .prep-chip button { display: inline-flex; align-items: center; gap: 3px; height: 100%; padding: 0 3px 0 6px; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.prep-chip button:hover { text-decoration: underline; }
+@media (hover: hover) { .prep-chip button:hover { text-decoration: underline; } }
 .prep-chip .x { padding: 0 6px 0 2px; opacity: .7; }
-.prep-chip .x:hover { opacity: 1; color: var(--wine); text-decoration: none; }
+@media (hover: hover) { .prep-chip .x:hover { opacity: 1; color: var(--wine); text-decoration: none; } }
 /* Reminders of the selected character */
 .act-row .btn.marked { gap: 8px; padding-left: 6px; }
 .act-row .btn.marked small { color: var(--inkMuted); font-family: AtkinsonHyperlegible_400Regular, sans-serif; }

@@ -27,6 +27,27 @@ function positionMenu() {
   menu.style.top = Math.max(top + 8, Math.min(maxY, y)) + 'px';
 }
 
+// Moving scenery redraws much of the screen for every frame. It stands still where it can't be placed (no
+// container units: iPadOS 15 and older) and, once watched for a moment, where the device can't keep up.
+const canMove = !!window.CSS?.supports?.('width', '1cqw');
+let still = !canMove, watching = false;
+const moving = () => S.animate && !still;
+function watchFrames() {
+  if (watching || !moving() || !app.querySelector('[data-scenery]')) return;
+  watching = true;
+  const gaps = [];
+  let last = 0;
+  const frame = (now) => {
+    if (document.hidden) { watching = false; return; } // a hidden page draws no frames: look again later
+    if (last) gaps.push(now - last);
+    last = now;
+    if (gaps.length < 60) { requestAnimationFrame(frame); return; }
+    // The middle one, so a busy moment isn't taken for a slow device. Under 40 frames a second is.
+    if (gaps.sort((a, b) => a - b)[30] > 25) { still = true; document.documentElement.dataset.animate = false; }
+  };
+  setTimeout(() => requestAnimationFrame(frame), 1200); // past the first pictures
+}
+
 const rowId = row => row?.dataset.act ?? row?.dataset.focus;
 
 // Animate the drawer and repositioned seats unless the device requests reduced motion.
@@ -34,11 +55,12 @@ const boardMotion = typeof Element.prototype.animate === 'function' && !matchMed
 const PAPER_SLIDE = { duration: 220, easing: 'cubic-bezier(.2,.72,.24,1)' };
 // A paper that has stepped away while a player is chosen counts as put away.
 const paperWidth = (drawer) => (drawer && getComputedStyle(drawer).visibility !== 'hidden' ? drawer.getBoundingClientRect().width : 0);
+const pieceName = (el) => (el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`);
 function boardPlaces(measureSeats) {
   const drawer = app.querySelector('.rail .drawer:not([inert])'); // not a paper already on its way out
   const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width }; };
   return { drawer, width: paperWidth(drawer),
-    tokens: measureSeats && new Map(Array.from(app.querySelectorAll('.ring [data-seat], .ring [data-rem]'), (el) => [el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`, centre(el)])) };
+    tokens: measureSeats && new Map(Array.from(app.querySelectorAll('.ring [data-seat], .ring [data-rem]'), (el) => { const at = centre(el); at.name = pieceName(el); return [el, at]; })) };
 }
 function moveBoard(before) {
   const rail = app.querySelector('.rail'), drawer = rail?.querySelector('.drawer');
@@ -47,7 +69,7 @@ function moveBoard(before) {
     const away = [{ transform: 'none', visibility: 'visible' }, { transform: `translateX(${before.width / u}px)`, visibility: 'visible' }];
     if (!width && !drawer) {
       // Shut: the paper that was there rides back in with its tabs, then is gone.
-      const ghost = before.drawer; ghost.inert = true; ghost.style.width = `${before.width / u}px`; ghost.style.flex = 'none';
+      const ghost = before.drawer; ghost.setAttribute('inert', ''); ghost.style.width = `${before.width / u}px`; ghost.style.flex = 'none';
       rail.append(ghost); rail.classList.add('open');
       const done = () => { ghost.remove(); if (!rail.querySelector('.drawer')) rail.classList.remove('open'); };
       rail.animate(away, PAPER_SLIDE).finished.then(done, done);
@@ -56,15 +78,18 @@ function moveBoard(before) {
     else drawer.animate([{ width: `${before.width / u}px` }, { width: `${width / u}px` }], PAPER_SLIDE); // from one stop to the other
   }
   if (!before.tokens) return;
-  const moves = [];
-  for (const el of app.querySelectorAll('.ring [data-seat], .ring [data-rem]')) {
-    const was = before.tokens.get(el.dataset.seat !== undefined ? `s${el.dataset.seat}` : `r${el.dataset.rem}`);
+  // A piece still on the board is known by itself; on a board drawn anew, by its name.
+  const kept = [...before.tokens.keys()].some((el) => el.isConnected), byName = new Map([...before.tokens.values()].map((at) => [at.name, at]));
+  const moves = [], pieces = app.querySelectorAll('.ring [data-seat], .ring [data-rem]');
+  for (const el of pieces) el.slide?.cancel(); // one still sliding is measured where it is going
+  for (const el of pieces) {
+    const was = kept ? before.tokens.get(el) : byName.get(pieceName(el));
     if (!was) continue;
     const r = el.getBoundingClientRect(), dx = was.x - (r.left + r.width / 2), dy = was.y - (r.top + r.height / 2), k = r.width ? was.w / r.width : 1;
     if (Math.abs(dx) > 1 || Math.abs(dy) > 1 || Math.abs(k - 1) > 0.01) moves.push({ el, dx, dy, k });
   }
   for (const { el, dx, dy, k } of moves) {
-    el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], PAPER_SLIDE);
+    el.slide = el.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${k})` }, { transform: 'none' }], PAPER_SLIDE);
   }
 }
 
@@ -80,9 +105,11 @@ function updateDrawer(current, next) {
 }
 
 function updateBoard(ring, next) {
-  const seats = ring.querySelector('.ring').children;
-  for (const group of next.querySelectorAll('.seat-group')) seats[group.dataset.group].replaceWith(group);
-  next.querySelector('.ring-scroll').remove();
+  const rim = ring.querySelector('.ring'), nextRing = next.querySelector('.ring-scroll'), nextRim = nextRing.querySelector('.ring');
+  matchAttributes(ring, nextRing);
+  matchAttributes(rim, nextRim);
+  for (const group of [...nextRim.children]) matchNode(rim.children[group.dataset.group], group, true);
+  nextRing.remove();
   const board = ring.parentElement;
   if (board.className !== next.className) board.className = next.className;
   if (board.style.cssText !== next.style.cssText) board.style.cssText = next.style.cssText;
@@ -96,25 +123,30 @@ function updateBoard(ring, next) {
         el.querySelector('.drawer-head')?.isEqualNode(old.querySelector('.drawer-head')) &&
         old.querySelector('.tabs').isEqualNode(el.querySelector('.tabs'))) {
       updateDrawer(old.querySelector('.drawer-body'), el.querySelector('.drawer-body'));
-    } else old.replaceWith(el);
+    } else if (el.matches('.rail') || old.classList[0] !== el.classList[0]) old.replaceWith(el);
+    else matchNode(old, el, true);
   }
   for (const el of controls.slice(replacements.length)) el.remove();
   updateHighlights(ring);
 }
 
+let renderedWidth = 0, renderedHeight = 0; // the size the page was last drawn for
 // On the same page and theme only the changing part is replaced, so the scenery keeps moving.
 function render() {
   const r = route();
+  renderedWidth = screenWidth(); renderedHeight = screenHeight();
   const root = document.documentElement, scale = String(uiScale());
   if (root.style.getPropertyValue('--ui') !== scale) root.style.setProperty('--ui', scale);
   if (root.dataset.theme !== S.theme) root.dataset.theme = S.theme;
-  if (root.dataset.animate !== String(S.animate)) root.dataset.animate = S.animate;
+  if (root.dataset.animate !== String(moving())) root.dataset.animate = moving();
   const tpl = document.createElement('template');
   const key = `${location.hash}|${S.theme}`;
   const samePage = app.dataset.key === key;
   const oldRing = r.name === 'game' && samePage && app.querySelector('.ring-scroll');
   tpl.innerHTML = r.name === 'game' ? boardView(oldRing) : VIEWS[r.name](r.arg, r.extra);
-  const keepRing = oldRing && S.game && lastFrame.reuseRing;
+  if (!tpl.content.firstChild) return; // there is no such page now: it has sent us to another
+  steady(tpl.content);
+  const keepRing = oldRing && S.game && (lastFrame.reuseRing || oldRing.faceUp && lastFrame.faceUp && oldRing.seatKeys.length === S.game.seats.length);
   const seatsChanged = !keepRing || !!tpl.content.querySelector('.seat-group');
   let swapped = false;
   const oldDrawer = app.querySelector('.drawer-body');
@@ -134,10 +166,12 @@ function render() {
   } else if (samePage) {
     for (const sel of ['.head-bar', 'main.col', '.board-ui', '.draw-ui']) {
       const a = app.querySelector(sel), b = tpl.content.querySelector(sel);
-      if (a && b) { a.replaceWith(b); swapped = true; }
+      if (!a || !b) continue;
+      if (sel === 'main.col' || sel === '.head-bar') matchNode(a, b); else a.replaceWith(b);
+      swapped = true;
     }
-  }
-  if (!swapped) app.replaceChildren(tpl.content);
+    if (!swapped) matchNode(app.firstElementChild, tpl.content.firstElementChild);
+  } else turnPage(tpl.content);
   const drawer = app.querySelector('.drawer-body');
   if (swapped && drawer && drawer.dataset.list === oldList) {
     if (oldId === nextId) {
@@ -159,6 +193,7 @@ function render() {
     if (!keepRing) ring.scrollTop = ringTop;
     ring.seatKeys = lastFrame.seatKeys;
     ring.ringKey = lastFrame.ringKey;
+    ring.faceUp = lastFrame.faceUp;
   }
   if (places && swapped) moveBoard(places);
   // The board itself survives a redraw, so its state classes are kept in step here.
@@ -171,21 +206,26 @@ function render() {
   animateFlip();
   if (!samePage) app.dataset.key = key;
   renderOverlay();
+  watchFrames();
 }
 
+// What an overlay is, so that the same one drawn again is brought up to date where it stands.
+const overlayKind = (root) => root.querySelector('.sheet-window')?.getAttribute('aria-label') ?? root.querySelector('.card-view, .menu')?.className ?? '';
 function renderOverlay() {
-  const before = overlay.querySelector('.sheet-window'), label = before?.getAttribute('aria-label'), scrolled = before?.querySelector('.sheet-body')?.scrollTop ?? 0;
-  const html = overlayView();
-  if (!html && !overlay.firstChild) return;
-  overlay.innerHTML = html;
+  const tpl = document.createElement('template');
+  tpl.innerHTML = overlayView();
+  steady(tpl.content);
+  const kind = overlayKind(tpl.content), same = !!kind && overlayKind(overlay) === kind;
+  if (same) {
+    if (overlay.querySelector('.sheet-window.stay')) tpl.content.querySelector('.sheet-window').classList.add('stay');
+    matchChildren(overlay, tpl.content);
+  } else if (kind || overlay.firstChild) changeOverlay(tpl.content);
+  app.querySelector('.board-scene')?.classList.toggle('resting', !!overlay.querySelector('.scrim:not(.clear), .card-view'));
+  if (!kind) return;
   positionMenu();
   if (overlay.querySelector('.wiki-lists')) wikiPrebuild();
   const after = overlay.querySelector('.sheet-window');
-  if (after && label && after.getAttribute('aria-label') === label) {
-    after.classList.add('stay');
-    const body = after.querySelector('.sheet-body');
-    if (body) body.scrollTop = scrolled;
-  } else if (after && S.ui.sheet?.returning) {
+  if (after && !same && S.ui.sheet?.returning) {
     after.classList.add('stay');
     const body = after.querySelector('.sheet-body');
     if (body) body.scrollTop = S.ui.sheet.scroll ?? 0;
@@ -375,7 +415,7 @@ document.addEventListener('change', (e) => {
     return;
   }
   if (e.target.matches('[data-import]') && e.target.files[0]) importScript(e.target.files[0]);
-  if (e.target.matches('[data-animate]')) { S.animate = e.target.checked; render(); }
+  if (e.target.matches('[data-animate]')) { S.animate = e.target.checked; still = !canMove; render(); }
 });
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.matches('[data-seatname]')) e.target.blur();
@@ -399,15 +439,14 @@ addEventListener('hashchange', () => {
   if (route().name !== 'compose' && S.draft?.id) S.draft = null; // leaving an edit discards it
   S.ui = { drawer: S.ui.drawer, wide: S.ui.wide, all: S.ui.all, panel: S.ui.panel && route().name === 'game' }; render(); });
 // Keep the live field mounted while the soft keyboard changes the viewport.
-let resizeTimer, renderedWidth = innerWidth, pendingResize = false;
+let resizeTimer, pendingResize = false;
 function resizeView() {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
     const field = document.activeElement;
     const editing = field.matches('input:not([type=checkbox]):not([type=file]), textarea');
-    if (editing && renderedWidth === innerWidth) { pendingResize = true; return; }
+    if (editing && renderedWidth === screenWidth()) { pendingResize = true; return; }
     pendingResize = false;
-    renderedWidth = innerWidth;
     const attr = editing && field.getAttributeNames().find(name => name.startsWith('data-'));
     const start = field.selectionStart, end = field.selectionEnd;
     render();
@@ -419,25 +458,49 @@ function resizeView() {
     }
   }, 120);
 }
-addEventListener('resize', resizeView);
-document.addEventListener('focusout', () => { if (pendingResize) resizeView(); });
-window.visualViewport?.addEventListener('resize', () => {
-  const view = window.visualViewport;
-  if (view.scale !== 1) return;
-  document.documentElement.style.setProperty('--visible-height', view.height + 'px');
-  if (document.activeElement.matches('input, textarea')) document.activeElement.scrollIntoView({ block: 'nearest' });
+// The height left above the keyboard, and dvh for the browsers without it. A pinch shrinks the visual
+// viewport too, but not the page, so its scale is taken back out: skipping a zoomed view instead left the
+// sheets at the keyboard's height after it had gone.
+const view = window.visualViewport, hasDvh = !!window.CSS?.supports?.('height', '1dvh');
+function fitHeight() {
+  const { style } = document.documentElement, height = screenHeight();
+  style.setProperty('--visible-height', `${view ? Math.min(height, Math.ceil(view.height * view.scale)) : height}px`);
+  if (!hasDvh) style.setProperty('--dvh', `${height / 100}px`);
+}
+addEventListener('resize', () => { fitHeight(); resizeView(); });
+// An iPad can report a turn before its page has the new size, so the page's box is watched as well.
+const pageBox = window.ResizeObserver && new ResizeObserver(() => {
+  fitHeight();
+  if (renderedWidth !== screenWidth() || renderedHeight !== screenHeight()) resizeView();
 });
+function watchPage() { pageBox?.disconnect(); pageBox?.observe(app); }
+watchPage();
+const typing = () => !!document.activeElement?.matches('input:not([type=checkbox]):not([type=file]), textarea');
+document.addEventListener('focusout', () => {
+  if (pendingResize) resizeView();
+  // iOS slides the page up for the keyboard and may leave it there, half off the screen.
+  setTimeout(() => { if (!typing()) { fitHeight(); scrollTo(0, 0); } }, 120);
+});
+view?.addEventListener('resize', () => {
+  fitHeight();
+  if (view.scale === 1 && typing()) document.activeElement.scrollIntoView({ block: 'nearest' }); // zoomed in, the hand decides what is in view
+});
+// iOS shows a key as pressed (:active) only on a page that listens for touches.
+document.addEventListener('touchstart', () => {}, { passive: true });
 // The phase clock on the board.
 // Each second: the phase's elapsed time, and a running discussion timer, redrawn when it runs out.
 setInterval(() => {
   const g = S.game;
   if (!g) return;
   const el = app.querySelector('.plaque .time');
-  if (el) el.textContent = clock(gameTime(g));
+  const write = (at, text) => { if (at.textContent !== text) at.textContent = text; }; // the same words again would still be laid out again
+  if (el) write(el, clock(gameTime(g)));
   if (g.timer?.deadline) {
     if (timerLeft(g.timer) === 0) { g.timer = { ...g.timer, remaining: 0, deadline: null }; render(); return; }
-    document.querySelectorAll('.timer-reading').forEach((r) => { r.textContent = timerText(g.timer); });
+    document.querySelectorAll('.timer-reading').forEach((r) => write(r, timerText(g.timer)));
   }
 }, 250);
 
+fitHeight();
 render();
+setTimeout(warmPictures, 300); // once this page has asked for its own
